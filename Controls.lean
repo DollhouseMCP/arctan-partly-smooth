@@ -115,6 +115,35 @@ theorem control_delta_one_irrationalityExponent :
 
 /-! ## 4. Explicit `2×2` negative controls over `ℤ[i]` (`Zsqrtd (-1)`) -/
 
+private theorem coeff_zero_C_add_X_sq (z : ℂ) :
+    ((Polynomial.C z + Polynomial.X) ^ 2).coeff 0 = z ^ 2 := by
+  rw [Polynomial.coeff_zero_eq_eval_zero]; simp
+
+private theorem coeff_one_C_add_X_sq (z : ℂ) :
+    ((Polynomial.C z + Polynomial.X) ^ 2).coeff 1 = 2 * z := by
+  have h : (Polynomial.C z + Polynomial.X) ^ 2 =
+      Polynomial.C (z ^ 2) + Polynomial.C (2 * z) * Polynomial.X + Polynomial.X ^ 2 := by
+    simp only [map_pow, map_mul, map_ofNat]; ring
+  rw [h]
+  simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X,
+    Polynomial.coeff_X_pow, Polynomial.coeff_C]
+  norm_num
+
+private theorem coeff_zero_one_add_X_mul_sq (z : ℂ) :
+    ((1 + Polynomial.X) * (Polynomial.C z + Polynomial.X) ^ 2).coeff 0 = z ^ 2 := by
+  rw [Polynomial.coeff_zero_eq_eval_zero]; simp
+
+private theorem coeff_one_one_add_X_mul_sq (z : ℂ) :
+    ((1 + Polynomial.X) * (Polynomial.C z + Polynomial.X) ^ 2).coeff 1 = z ^ 2 + 2 * z := by
+  have h : (1 + Polynomial.X : Polynomial ℂ) * (Polynomial.C z + Polynomial.X) ^ 2 =
+      Polynomial.C (z ^ 2) + Polynomial.C (z ^ 2 + 2 * z) * Polynomial.X +
+        Polynomial.C (2 * z + 1) * Polynomial.X ^ 2 + Polynomial.X ^ 3 := by
+    simp only [map_add, map_pow, map_mul, map_ofNat, map_one]; ring
+  rw [h]
+  simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X,
+    Polynomial.coeff_X_pow, Polynomial.coeff_C]
+  norm_num
+
 /-- **Entry-level Gaussian cleared-entry fixture (Puck Review Note 1):**
 Fixes `K = 2`, `j = 1`, `p = 1`, arbitrary even `q ≠ 0`, `G = X`, `A = 3 + 4i`, `B = 5`,
 `lcm = 1`, rows `(s, β) = (1, 0), (0, 0)`, columns `(h, α) = (0, 2), (1, 2)`, and column
@@ -125,8 +154,8 @@ despite `2 ∣ q`, proving that surviving cheap labels (`a = 0`) defeat uncondit
 theorem negative_control_entry_fixture_puck (q : ℕ) (hq : q ≠ 0) (_heven : 2 ∣ q) :
     let A : Zsqrtd (-1) := ⟨3, 4⟩
     let B : Zsqrtd (-1) := ⟨5, 0⟩
-    let rowS : Fin 2 → ℕ := ![1, 0]
-    let colH : Fin 2 → ℕ := ![0, 1]
+    let rowS : Fin 2 → ℕ := fun r => if r = 0 then 1 else 0
+    let colH : Fin 2 → ℕ := fun c => if c = 0 then 0 else 1
     let M : Matrix (Fin 2) (Fin 2) ℂ := fun r c =>
       ((q : ℂ) ^ 2 * (ArctanPartlySmooth.zsqrtdToComplex 1 B) ^ (2 * colH c)) *
         IrrationalityReview.OAIFormalLogAdapter.centeredEntry
@@ -152,62 +181,32 @@ theorem negative_control_entry_fixture_puck (q : ℕ) (hq : q ≠ 0) (_heven : 2
     intro r c
     rw [IrrationalityReview.OAIFormalLogAdapter.centeredEntry_eq_original_entry,
       OAI.PiExponent.InterpolationMatrix.entry_eq_binomial_product]
-    simp [Fin.prod_univ_one]
+    simp
   have hM00 : M 0 0 = 2 * (q : ℂ) := by
     dsimp only [M]
     rw [hentry 0 0]
-    simp only [rowS, colH, Matrix.cons_val_zero, pow_zero, mul_zero, mul_one, one_mul]
-    rw [show (Polynomial.C ((1 : ℂ) / (q : ℂ)) + Polynomial.X) ^ 2 =
-        Polynomial.C ((1 / (q : ℂ)) ^ 2) + Polynomial.C (2 * (1 / (q : ℂ))) * Polynomial.X +
-          Polynomial.X ^ 2 by
-      simp only [map_pow, map_mul, map_ofNat]; ring]
-    simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X,
-      Polynomial.coeff_X_pow, Polynomial.coeff_C]
+    simp only [rowS, colH, ↓reduceIte, pow_zero, mul_zero, one_mul, coeff_one_C_add_X_sq]
     field_simp [hqC]
-    ring
   have hM10 : M 1 0 = 1 := by
     dsimp only [M]
     rw [hentry 1 0]
-    simp only [rowS, colH, Matrix.cons_val_one, Matrix.cons_val_zero, Matrix.head_cons,
-      pow_zero, mul_zero, mul_one, one_mul]
-    rw [show (Polynomial.C ((1 : ℂ) / (q : ℂ)) + Polynomial.X) ^ 2 =
-        Polynomial.C ((1 / (q : ℂ)) ^ 2) + Polynomial.C (2 * (1 / (q : ℂ))) * Polynomial.X +
-          Polynomial.X ^ 2 by
-      simp only [map_pow, map_mul, map_ofNat]; ring]
-    simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X,
-      Polynomial.coeff_X_pow, Polynomial.coeff_C]
+    simp only [rowS, colH, Fin.one_eq_zero_iff, OfNat.ofNat_ne_one, ↓reduceIte,
+      pow_zero, mul_zero, one_mul, coeff_zero_C_add_X_sq]
     field_simp [hqC]
   have hM01 : M 0 1 = (1 + 2 * (q : ℂ)) *
       (ArctanPartlySmooth.zsqrtdToComplex 1 B * ArctanPartlySmooth.zsqrtdToComplex 1 A) := by
     dsimp only [M]
     rw [hentry 0 1]
-    simp only [rowS, colH, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-      pow_one, mul_one]
-    rw [show (1 + Polynomial.X : Polynomial ℂ) *
-        (Polynomial.C ((1 : ℂ) / (q : ℂ)) + Polynomial.X) ^ 2 =
-        Polynomial.C ((1 / (q : ℂ)) ^ 2) +
-          Polynomial.C ((1 / (q : ℂ)) ^ 2 + 2 * (1 / (q : ℂ))) * Polynomial.X +
-          Polynomial.C (2 * (1 / (q : ℂ)) + 1) * Polynomial.X ^ 2 + Polynomial.X ^ 3 by
-      simp only [map_add, map_pow, map_mul, map_ofNat, map_one]; ring]
-    simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X,
-      Polynomial.coeff_X_pow, Polynomial.coeff_C]
+    simp only [rowS, colH, Fin.one_eq_zero_iff, OfNat.ofNat_ne_one, ↓reduceIte,
+      pow_one, mul_one, coeff_one_one_add_X_mul_sq]
     field_simp [hqC, hBne]
-    ring
   have hM11 : M 1 1 =
       ArctanPartlySmooth.zsqrtdToComplex 1 B * ArctanPartlySmooth.zsqrtdToComplex 1 A := by
     dsimp only [M]
     rw [hentry 1 1]
-    simp only [rowS, colH, Matrix.cons_val_one, Matrix.head_cons, pow_one, mul_one]
-    rw [show (1 + Polynomial.X : Polynomial ℂ) *
-        (Polynomial.C ((1 : ℂ) / (q : ℂ)) + Polynomial.X) ^ 2 =
-        Polynomial.C ((1 / (q : ℂ)) ^ 2) +
-          Polynomial.C ((1 / (q : ℂ)) ^ 2 + 2 * (1 / (q : ℂ))) * Polynomial.X +
-          Polynomial.C (2 * (1 / (q : ℂ)) + 1) * Polynomial.X ^ 2 + Polynomial.X ^ 3 by
-      simp only [map_add, map_pow, map_mul, map_ofNat, map_one]; ring]
-    simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X,
-      Polynomial.coeff_X_pow, Polynomial.coeff_C]
+    simp only [rowS, colH, Fin.one_eq_zero_iff, OfNat.ofNat_ne_one, ↓reduceIte,
+      pow_one, mul_one, coeff_zero_one_add_X_mul_sq]
     field_simp [hqC, hBne]
-    ring
   refine ⟨?_, ?_⟩
   · rw [Matrix.det_fin_two, hM00, hM10, hM01, hM11]
     simp [A, B, ArctanPartlySmooth.zsqrtdToComplex]
@@ -227,8 +226,8 @@ This is an **entry-level fixture** (not a production simplex minor); its determi
 theorem negative_control_entry_fixture_arctan_half_odd_base (q : ℕ) (hq : q ≠ 0) (_h3 : 3 ∣ q) :
     let A : Zsqrtd (-1) := ⟨2, 1⟩
     let B : Zsqrtd (-1) := ⟨2, -1⟩
-    let rowS : Fin 2 → ℕ := ![1, 0]
-    let colH : Fin 2 → ℕ := ![0, 1]
+    let rowS : Fin 2 → ℕ := fun r => if r = 0 then 1 else 0
+    let colH : Fin 2 → ℕ := fun c => if c = 0 then 0 else 1
     let M : Matrix (Fin 2) (Fin 2) ℂ := fun r c =>
       ArctanPartlySmooth.circularColumnScale 1 B 2 (colH c) (fun _ : Fin 1 => q) (fun _ => 2) *
         IrrationalityReview.OAIFormalLogAdapter.centeredEntry
@@ -247,7 +246,7 @@ theorem negative_control_entry_fixture_arctan_half_odd_base (q : ℕ) (hq : q �
     simp [B, ArctanPartlySmooth.zsqrtdToComplex] at hre
   have hscale : ArctanPartlySmooth.zsqrtdToComplex 1 (ArctanPartlySmooth.zsqrtdScale 1) =
       2 * Complex.I := by
-    simp [ArctanPartlySmooth.zsqrtdToComplex_scale]
+    simp [ArctanPartlySmooth.zsqrtdScale, ArctanPartlySmooth.zsqrtdToComplex]
   have hentry : ∀ r c : Fin 2,
       IrrationalityReview.OAIFormalLogAdapter.centeredEntry
           ((ArctanPartlySmooth.zsqrtdToComplex 1 A / ArctanPartlySmooth.zsqrtdToComplex 1 B) ^ 1)
@@ -261,64 +260,37 @@ theorem negative_control_entry_fixture_arctan_half_odd_base (q : ℕ) (hq : q �
     intro r c
     rw [IrrationalityReview.OAIFormalLogAdapter.centeredEntry_eq_original_entry,
       OAI.PiExponent.InterpolationMatrix.entry_eq_binomial_product, hscale]
-    simp [Fin.prod_univ_one]
+    simp
   have hcol : ∀ c : Fin 2,
       ArctanPartlySmooth.circularColumnScale 1 B 2 (colH c) (fun _ : Fin 1 => q) (fun _ => 2) =
         (ArctanPartlySmooth.zsqrtdToComplex 1 B) ^ (colH c) * (q : ℂ) ^ 2 := by
     intro c
-    simp [ArctanPartlySmooth.circularColumnScale, OAI.PiExponent.MatrixArithmetic.columnScale,
-      Fin.prod_univ_one]
+    simp [ArctanPartlySmooth.circularColumnScale, OAI.PiExponent.MatrixArithmetic.columnScale]
   have hM00 : M 0 0 = 4 * Complex.I * (q : ℂ) := by
     dsimp only [M]
     rw [hcol 0, hentry 0 0]
-    simp only [rowS, colH, Matrix.cons_val_zero, pow_zero, mul_one, one_mul]
-    rw [show (Polynomial.C (2 * Complex.I / (q : ℂ)) + Polynomial.X) ^ 2 =
-        Polynomial.C ((2 * Complex.I / (q : ℂ)) ^ 2) +
-          Polynomial.C (2 * (2 * Complex.I / (q : ℂ))) * Polynomial.X + Polynomial.X ^ 2 by
-      simp only [map_pow, map_mul, map_ofNat]; ring]
-    simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X,
-      Polynomial.coeff_X_pow, Polynomial.coeff_C]
+    simp only [rowS, colH, ↓reduceIte, pow_zero, one_mul, coeff_one_C_add_X_sq]
     field_simp [hqC]
     ring
   have hM10 : M 1 0 = -4 := by
     dsimp only [M]
     rw [hcol 0, hentry 1 0]
-    simp only [rowS, colH, Matrix.cons_val_one, Matrix.cons_val_zero, Matrix.head_cons,
-      pow_zero, mul_one, one_mul]
-    rw [show (Polynomial.C (2 * Complex.I / (q : ℂ)) + Polynomial.X) ^ 2 =
-        Polynomial.C ((2 * Complex.I / (q : ℂ)) ^ 2) +
-          Polynomial.C (2 * (2 * Complex.I / (q : ℂ))) * Polynomial.X + Polynomial.X ^ 2 by
-      simp only [map_pow, map_mul, map_ofNat]; ring]
-    simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X,
-      Polynomial.coeff_X_pow, Polynomial.coeff_C]
+    simp only [rowS, colH, Fin.one_eq_zero_iff, OfNat.ofNat_ne_one, ↓reduceIte,
+      pow_zero, one_mul, coeff_zero_C_add_X_sq]
     field_simp [hqC]
     linear_combination 4 * Complex.I_mul_I
   have hM01 : M 0 1 = ArctanPartlySmooth.zsqrtdToComplex 1 A * (-4 + 4 * Complex.I * (q : ℂ)) := by
     dsimp only [M]
     rw [hcol 1, hentry 0 1]
-    simp only [rowS, colH, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, pow_one]
-    rw [show (1 + Polynomial.X : Polynomial ℂ) *
-        (Polynomial.C (2 * Complex.I / (q : ℂ)) + Polynomial.X) ^ 2 =
-        Polynomial.C ((2 * Complex.I / (q : ℂ)) ^ 2) +
-          Polynomial.C ((2 * Complex.I / (q : ℂ)) ^ 2 + 2 * (2 * Complex.I / (q : ℂ))) * Polynomial.X +
-          Polynomial.C (2 * (2 * Complex.I / (q : ℂ)) + 1) * Polynomial.X ^ 2 + Polynomial.X ^ 3 by
-      simp only [map_add, map_pow, map_mul, map_ofNat, map_one]; ring]
-    simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X,
-      Polynomial.coeff_X_pow, Polynomial.coeff_C]
+    simp only [rowS, colH, Fin.one_eq_zero_iff, OfNat.ofNat_ne_one, ↓reduceIte,
+      pow_one, coeff_one_one_add_X_mul_sq]
     field_simp [hqC, hBne]
     linear_combination 4 * ArctanPartlySmooth.zsqrtdToComplex 1 A * Complex.I_mul_I
   have hM11 : M 1 1 = ArctanPartlySmooth.zsqrtdToComplex 1 A * (-4) := by
     dsimp only [M]
     rw [hcol 1, hentry 1 1]
-    simp only [rowS, colH, Matrix.cons_val_one, Matrix.head_cons, pow_one]
-    rw [show (1 + Polynomial.X : Polynomial ℂ) *
-        (Polynomial.C (2 * Complex.I / (q : ℂ)) + Polynomial.X) ^ 2 =
-        Polynomial.C ((2 * Complex.I / (q : ℂ)) ^ 2) +
-          Polynomial.C ((2 * Complex.I / (q : ℂ)) ^ 2 + 2 * (2 * Complex.I / (q : ℂ))) * Polynomial.X +
-          Polynomial.C (2 * (2 * Complex.I / (q : ℂ)) + 1) * Polynomial.X ^ 2 + Polynomial.X ^ 3 by
-      simp only [map_add, map_pow, map_mul, map_ofNat, map_one]; ring]
-    simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X,
-      Polynomial.coeff_X_pow, Polynomial.coeff_C]
+    simp only [rowS, colH, Fin.one_eq_zero_iff, OfNat.ofNat_ne_one, ↓reduceIte,
+      pow_one, coeff_zero_one_add_X_mul_sq]
     field_simp [hqC, hBne]
     linear_combination 4 * ArctanPartlySmooth.zsqrtdToComplex 1 A * Complex.I_mul_I
   refine ⟨?_, ?_⟩
@@ -345,13 +317,13 @@ theorem negative_control_2x2_surviving_cheap_label :
   intro e c v M
   have hdet : M.det = (2 : Zsqrtd (-1)) := by
     rw [Matrix.det_fin_two]
-    simp [M, e, c, v, Fin.sum_univ_two]
+    simp [M, e, c, v]
   rw [hdet]
   refine ⟨by simp, ?_⟩
   rintro ⟨w, hw⟩
   have hre : (2 : ℤ) = 4 * w.re := by
     have := congrArg Zsqrtd.re hw
-    simpa [pow_two] using this
+    simpa [pow_two, Zsqrtd.re_mul] using this
   omega
 
 /-- Explicit `2×2` matrix over `ℤ[i]` with base `b = 2` where both surviving labels are cheap
@@ -366,12 +338,12 @@ theorem negative_control_2x2_all_cheap_labels :
   intro e c v M
   have hdet : M.det = (1 : Zsqrtd (-1)) := by
     rw [Matrix.det_fin_two]
-    simp [M, e, c, v, Fin.sum_univ_two]
+    simp [M, e, c, v]
   rw [hdet]
   rintro ⟨w, hw⟩
   have hre : (1 : ℤ) = 2 * w.re := by
     have := congrArg Zsqrtd.re hw
-    simpa using this
+    simpa [Zsqrtd.re_mul] using this
   omega
 
 /-! ## 5. Negative sharpness control: threshold `1 + δ` cannot be improved -/
