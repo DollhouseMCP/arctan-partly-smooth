@@ -12,7 +12,7 @@
   1. **Fixed-base partly smooth bound:** for `b ≥ 2`, `0 ≤ δ ≤ 1`, `ν > 1 + δ`, all sufficiently large `q = c b^n` with `1 ≤ c ≤ q^δ` and all `p ∈ ℤ` (including unreduced fractions) satisfy `|x - p/q| > q^(-ν)`.
   2. **Finite-prime partly smooth bound:** for every finite set `S`, `c_S(q) ≤ q^δ` implies `|x - p/q| > q^(-ν)` for all large `q` and all `p ∈ ℤ`.
   3. **Uniform denominator Ridout bound:** for every finite set `S` and `ε > 0`, `|x - p/q| > s_S(q) · q^(-(2 + ε))` for all large `q` and all `p ∈ ℤ`.
-  4. **Corollaries & Sharpness:** `v_b(x) = 0` (`μ_b(x) = 1`), `μ(x) = 2`, exact partly smooth exponent `= 1 + δ` (Dirichlet sharpness), convergent smooth content `s_S(q_k) = q_k^{o(1)}` & `v_ℓ(q_k) = o(log q_k)`, uniform growing-period block bound `L < 2k + ε(n + k)` for all `k ≥ 1`, and unbounded mixed-radix run bounds under `log c_S(Q_n) = o(log Q_n)`.
+  4. **Corollaries & Sharpness:** combining the approximation lower bounds (`|x - p / b^n| > (b^n)^(-ν)` for every `ν > 1`, i.e. the upper bound `μ_b(x) ≤ 1`) with the separate elementary floor/Dirichlet sharpness inequalities yields exact equalities `μ_b(x) = 1` (`v_b(x) = 0`), `μ(x) = 2`, and exact partly smooth exponents `= 1 + δ` (`0 ≤ δ ≤ 1`), together with convergent smooth content `s_S(q_k) = q_k^{o(1)}` & `v_ℓ(q_k) = o(log q_k)`, uniform growing-period block bound `L < 2k + ε(n + k)` for all `k ≥ 1`, and unbounded mixed-radix run bounds under `log c_S(Q_n) = o(log Q_n)`.
 
 ## Architecture
 

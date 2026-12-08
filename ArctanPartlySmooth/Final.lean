@@ -109,6 +109,18 @@ theorem arctan_half_finitePrime_exponent (S : Finset ℕ) (hS : ∃ p ∈ S, Nat
     finitePrimeExponent (Real.arctan (1 / 2 : ℝ)) S δ = 1 + δ :=
   finitePrimeExponent_eq arctan_half_partlySmooth hS hδ0 hδ1
 
+/-- Sharp equality `baseExponent b (arctan(1/2)) = 1` (combining the `ν > 1` approximation lower
+bound with the elementary floor-approximation reverse inequality). -/
+theorem arctan_half_baseExponent_eq_one (b : ℕ) (hb : 2 ≤ b) :
+    baseExponent b (Real.arctan (1 / 2 : ℝ)) = 1 :=
+  baseExponent_eq_one arctan_half_partlySmooth hb
+
+/-- Sharp equality `irrationalityExponent (arctan(1/2)) = 2` (consistent with Casper Oct 2026
+and Chudnovsky arXiv:2610.28079). -/
+theorem arctan_half_irrationalityExponent_eq_two :
+    irrationalityExponent (Real.arctan (1 / 2 : ℝ)) = 2 :=
+  irrationalityExponent_eq_two arctan_half_partlySmooth
+
 /-! ## Zero-custom-definition Mathlib-only headline theorems for `arctan(1/2)` -/
 
 /-- **Headline 1 (Denominator Ridout for `arctan(1/2)`):**
@@ -120,7 +132,7 @@ theorem arctan_half_ridout_denominator :
       ∃ Q : ℕ, 1 ≤ Q ∧ ∀ q : ℕ, Q ≤ q →
       ∀ s c : ℕ, q = c * s → (∀ l : ℕ, Nat.Prime l → l ∣ s → l ∈ S) →
       ∀ p : ℤ,
-        ((s : ℝ) / (q : ℝ) ^ (2 + ε)) < |Real.arctan (1 / 2) - (p : ℝ) / (q : ℝ)| := by
+        ((s : ℝ) / (q : ℝ) ^ (2 + ε)) < |Real.arctan (1 / 2 : ℝ) - (p : ℝ) / (q : ℝ)| := by
   intro S _hS ε hε
   obtain ⟨Q₀, hQ₀⟩ := arctan_half_ridout S ε hε
   refine ⟨max Q₀ 1, le_max_right _ _, fun q hq s c hqcs hsS p => ?_⟩
@@ -172,7 +184,7 @@ theorem arctan_half_partly_smooth_primes :
       ∀ s c : ℕ, q = c * s → (∀ l : ℕ, Nat.Prime l → l ∣ s → l ∈ S) →
       (c : ℝ) ≤ (q : ℝ) ^ δ →
       ∀ p : ℤ,
-        (q : ℝ) ^ (-(1 + δ + ε)) < |Real.arctan (1 / 2) - (p : ℝ) / (q : ℝ)| := by
+        (q : ℝ) ^ (-(1 + δ + ε)) < |Real.arctan (1 / 2 : ℝ) - (p : ℝ) / (q : ℝ)| := by
   intro S hS δ ε _hδ hε
   obtain ⟨Q, hQ1, hQ⟩ := arctan_half_ridout_denominator S hS ε hε
   refine ⟨Q, hQ1, fun q hq s c hqcs hsS hco p => ?_⟩
@@ -202,7 +214,7 @@ theorem arctan_half_fixed_base_partly_smooth :
       (c : ℝ) ≤ ((c * b ^ n : ℕ) : ℝ) ^ δ →
       ∀ p : ℤ,
         ((c * b ^ n : ℕ) : ℝ) ^ (-(1 + δ + ε)) <
-          |Real.arctan (1 / 2) - (p : ℝ) / ((c * b ^ n : ℕ) : ℝ)| := by
+          |Real.arctan (1 / 2 : ℝ) - (p : ℝ) / ((c * b ^ n : ℕ) : ℝ)| := by
   intro b hb δ ε hδ hε
   obtain ⟨Q, hQ1, hQ⟩ := arctan_half_partly_smooth_primes b.primeFactors
     (fun _ hl => Nat.prime_of_mem_primeFactors hl) δ ε hδ hε
@@ -211,12 +223,14 @@ theorem arctan_half_fixed_base_partly_smooth :
   intro l hl hdvd
   exact Nat.mem_primeFactors.mpr ⟨hl, hl.dvd_of_dvd_pow hdvd, by omega⟩
 
-/-- **Headline 4 (Base-`b` irrationality exponent equals `1` for `arctan(1/2)`):**
-Zero custom definitions — plain Mathlib only. -/
+/-- **Headline 4 (Base-`b` approximation lower bound for `arctan(1/2)` at every `ν > 1`):**
+Zero custom definitions — plain Mathlib only. Proves the eventual lower bound on approximation
+error for all `ν > 1` (i.e. the upper bound `μ_b(arctan(1/2)) ≤ 1`, equivalently `v_b ≤ 0`);
+the companion sharpness equality `μ_b = 1` is `arctan_half_baseExponent_eq_one`. -/
 theorem arctan_half_base_b_irrationality_exponent_one :
     ∀ b : ℕ, 2 ≤ b → ∀ ν : ℝ, 1 < ν →
       ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ p : ℤ,
-        ((b : ℝ) ^ n) ^ (-ν) < |Real.arctan (1 / 2) - (p : ℝ) / (b : ℝ) ^ n| := by
+        ((b : ℝ) ^ n) ^ (-ν) < |Real.arctan (1 / 2 : ℝ) - (p : ℝ) / (b : ℝ) ^ n| := by
   intro b hb ν hν
   obtain ⟨Q, _hQ1, hQ⟩ := arctan_half_fixed_base_partly_smooth b hb 0 (ν - 1) le_rfl (by linarith)
   refine ⟨Q, fun n hn p => ?_⟩
