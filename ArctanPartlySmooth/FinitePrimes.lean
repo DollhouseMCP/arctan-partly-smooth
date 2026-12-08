@@ -35,12 +35,9 @@ theorem smoothPart_pos (S : Finset ℕ) (q : ℕ) : 0 < smoothPart S q := by
   exact Finset.prod_pos fun p hp => pow_pos (Finset.mem_filter.mp hp).2.pos _
 
 theorem smoothPart_dvd (S : Finset ℕ) {q : ℕ} (hq : q ≠ 0) : smoothPart S q ∣ q := by
-  unfold smoothPart
-  have hfac : ∏ p ∈ q.primeFactors, p ^ q.factorization p = q :=
-    Nat.prod_primeFactors_pow_factorization hq
-  rw [← hfac]
-  have hsplit : ∏ p ∈ S.filter Nat.Prime, p ^ q.factorization p =
+  have hsplit : smoothPart S q =
       ∏ p ∈ (S.filter Nat.Prime) ∩ q.primeFactors, p ^ q.factorization p := by
+    unfold smoothPart
     symm
     apply Finset.prod_subset Finset.inter_subset_left
     intro p hp hnot
@@ -50,6 +47,7 @@ theorem smoothPart_dvd (S : Finset ℕ) {q : ℕ} (hq : q ≠ 0) : smoothPart S 
       exact hnotmem (by simpa [Nat.support_factorization] using Finsupp.mem_support_iff.mpr hne)
     simp [hz]
   rw [hsplit]
+  conv_rhs => rw [Nat.prod_primeFactors_pow_factorization hq]
   exact Finset.prod_dvd_prod_of_subset _ _ _ Finset.inter_subset_right
 
 theorem cofactorPart_mul_smoothPart (S : Finset ℕ) {q : ℕ} (hq : q ≠ 0) :
@@ -73,9 +71,7 @@ theorem pow_dvd_smoothPart_of_primeFactors_subset {S : Finset ℕ} {b c n : ℕ}
     (hb : 0 < b) (hc : 0 < c) (hsub : b.primeFactors ⊆ S) :
     b ^ n ∣ smoothPart S (c * b ^ n) := by
   have hbn0 : b ^ n ≠ 0 := (pow_pos hb n).ne'
-  have hfac : b ^ n = ∏ p ∈ (b ^ n).primeFactors, p ^ (b ^ n).factorization p :=
-    (Nat.prod_primeFactors_pow_factorization hbn0).symm
-  rw [hfac]
+  conv_lhs => rw [Nat.prod_primeFactors_pow_factorization hbn0]
   unfold smoothPart
   have hsub' : (b ^ n).primeFactors ⊆ S.filter Nat.Prime := by
     intro p hp
@@ -114,7 +110,7 @@ theorem cofactorPart_mul_le (S : Finset ℕ) {M q : ℕ} (hM : 0 < M) (hq : 0 < 
   have hspos : 0 < smoothPart S q := smoothPart_pos S q
   have hMfac : M * smoothPart S q ∣ smoothPart (S ∪ M.primeFactors) (M * q) := by
     have hMs : M * smoothPart S q ≠ 0 := mul_ne_zero hM.ne' hspos.ne'
-    rw [← Nat.prod_primeFactors_pow_factorization hMs]
+    conv_lhs => rw [Nat.prod_primeFactors_pow_factorization hMs]
     unfold smoothPart
     have hsub : (M * smoothPart S q).primeFactors ⊆ (S ∪ M.primeFactors).filter Nat.Prime := by
       intro p hp
@@ -125,7 +121,7 @@ theorem cofactorPart_mul_le (S : Finset ℕ) {M q : ℕ} (hM : 0 < M) (hq : 0 < 
       · have hprime : Nat.Prime p := Nat.prime_of_mem_primeFactors hsp
         have hdvd : p ∣ ∏ r ∈ S.filter Nat.Prime, r ^ q.factorization r :=
           Nat.dvd_of_mem_primeFactors hsp
-        obtain ⟨r, hr, hpr⟩ := hprime.prime.dvd_finset_prod_iff.mp hdvd
+        obtain ⟨r, hr, hpr⟩ := (hprime.prime.dvd_finset_prod_iff _).mp hdvd
         have hr' := Finset.mem_filter.mp hr
         have hpeq : p = r := (Nat.prime_dvd_prime_iff_eq hprime hr'.2).mp (hprime.dvd_of_dvd_pow hpr)
         subst hpeq
@@ -159,7 +155,7 @@ theorem cofactorPart_eq_one_of_primeFactors_subset {S : Finset ℕ} {q : ℕ}
     unfold smoothPart
     have hsub' : q.primeFactors ⊆ S.filter Nat.Prime := fun p hp =>
       Finset.mem_filter.mpr ⟨hsub hp, Nat.prime_of_mem_primeFactors hp⟩
-    rw [← Nat.prod_primeFactors_pow_factorization hq.ne']
+    conv_rhs => rw [Nat.prod_primeFactors_pow_factorization hq.ne']
     symm
     apply Finset.prod_subset hsub'
     intro p _ hnot
@@ -226,7 +222,7 @@ theorem uniform_fixedBase_lower_bound {x : ℝ}
   have hmem : B ∈ Finset.range (R + 1) := Finset.mem_range.mpr (by omega)
   have hle : Qof B ≤ (Finset.range (R + 1)).sup Qof := Finset.le_sup hmem
   have hQB : (hfb B hB δ ν hδ0 hδ1 hν).choose ≤ c * B ^ m := by
-    have : Qof B = (hfb B hB δ ν hδ0 hδ1 hν).choose := dif_pos hB
+    have : Qof B = (hfb B hB δ ν hδ0 hδ1 hν).choose := by simp [Qof, hB]
     omega
   exact (hfb B hB δ ν hδ0 hδ1 hν).choose_spec c m hc hQB hco p
 
@@ -423,7 +419,11 @@ theorem denominatorRidout_of_finitePrime {x : ℝ} (hx : FinitePrimeLowerBound x
       (div_nonneg (Nat.cast_nonneg k) hMR.le)
       ((div_le_one hMR).mpr (by exact_mod_cast hkM))
       (by linarith)).choose ≤ q := by
-    rwa [show Qof k = _ from dif_pos hkM] at hQk
+    have hQkeq : Qof k = (hx S (δ k) (1 + δ k + ε / 2)
+      (div_nonneg (Nat.cast_nonneg k) hMR.le)
+      ((div_le_one hMR).mpr (by exact_mod_cast hkM))
+      (by linarith)).choose := by simp [Qof, hkM]
+    rwa [hQkeq] at hQk
   have hlow := (hx S (δ k) (1 + δ k + ε / 2)
       (div_nonneg (Nat.cast_nonneg k) hMR.le)
       ((div_le_one hMR).mpr (by exact_mod_cast hkM))
@@ -462,8 +462,10 @@ theorem finitePrime_of_denominatorRidout {x : ℝ} (hx : DenominatorRidoutBound 
     exact_mod_cast cofactorPart_mul_smoothPart S (by omega)
   have hsmooth_ge : (q : ℝ) ^ (1 - δ) ≤ (smoothPart S q : ℝ) := by
     have hmul : (q : ℝ) ^ δ * (q : ℝ) ^ (1 - δ) ≤ (q : ℝ) ^ δ * (smoothPart S q : ℝ) := by
-      rw [← Real.rpow_add hqR, show δ + (1 - δ) = 1 by ring, Real.rpow_one, ← hprod]
-      exact mul_le_mul_of_nonneg_right hco (Nat.cast_nonneg _)
+      calc (q : ℝ) ^ δ * (q : ℝ) ^ (1 - δ)
+          = (q : ℝ) := by rw [← Real.rpow_add hqR, show δ + (1 - δ) = 1 by ring, Real.rpow_one]
+        _ = (cofactorPart S q : ℝ) * (smoothPart S q : ℝ) := hprod.symm
+        _ ≤ (q : ℝ) ^ δ * (smoothPart S q : ℝ) := mul_le_mul_of_nonneg_right hco (Nat.cast_nonneg _)
     exact le_of_mul_le_mul_left hmul (Real.rpow_pos_of_pos hqR δ)
   have hpow : (q : ℝ) ^ (-ν) ≤ (smoothPart S q : ℝ) * (q : ℝ) ^ (-(2 + ε)) := by
     calc (q : ℝ) ^ (-ν) = (q : ℝ) ^ (1 - δ) * (q : ℝ) ^ (-(2 + ε)) := by
@@ -652,7 +654,7 @@ theorem fixedBase_sharp {x : ℝ} (b : ℕ) (hb : 2 ≤ b) (n : ℕ)
       rw [← Real.rpow_add hX0, ← Real.rpow_mul hX0.le]
       congr 1
       field_simp [show 1 - δ ≠ 0 by linarith]
-      <;> ring
+      ring
     exact hpow.trans_eq heq
   have hMY : Y < (M : ℝ) + 1 := Nat.lt_floor_add_one Y
   have hclose' : |((c : ℝ) * X) * x - p| ≤ 1 / ((M : ℝ) + 1) := by
@@ -673,7 +675,7 @@ theorem fixedBase_sharp {x : ℝ} (b : ℕ) (hb : 2 ≤ b) (n : ℕ)
       rw [one_div, ← Real.rpow_neg hq0.le]
       conv_lhs => arg 2; rw [← Real.rpow_one ((c : ℝ) * X)]
       rw [← Real.rpow_sub hq0]
-      congr 1 <;> ring
+      congr 1; ring
     exact hEq ▸ hdiv
   exact ⟨p, c, hc, by simpa [X, Nat.cast_mul, Nat.cast_pow] using hco,
     by simpa [X, Nat.cast_mul, Nat.cast_pow] using he⟩

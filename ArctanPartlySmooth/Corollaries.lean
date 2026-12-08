@@ -315,7 +315,7 @@ theorem convergentSmoothContent_of_finitePrime {x : ℝ} (hx : FinitePrimeLowerB
     have hsmooth : smoothPart {ℓ} (x.convergent k).den =
         ℓ ^ (x.convergent k).den.factorization ℓ := by
       unfold smoothPart
-      rw [Finset.filter_singleton, if_pos hℓ, Finset.prod_singleton]
+      simp only [Finset.filter_singleton, hℓ, ↓reduceIte, Finset.prod_singleton]
     rw [hsmooth, Nat.cast_pow, Real.log_pow, mul_div_right_comm, mul_div_cancel_right₀ _ hlogℓ.ne']
 
 /-! ## Corollary B: Uniform growing-period block bound `L < 2k + ε(n + k)` -/
@@ -362,6 +362,7 @@ theorem periodic_block_approx {b : ℕ} (hb : 2 ≤ b) (x : ℝ) (n k t : ℕ) (
     mul_pos hbk_pos (pow_pos hb_pos (n + t))
   have hid : (⌊(b : ℝ) ^ (n + k + t) * x⌋ : ℝ) - (⌊(b : ℝ) ^ (n + t) * x⌋ : ℝ) =
       (b : ℝ) ^ t * (p : ℝ) := by
+    dsimp only [p]
     exact_mod_cast periodic_block_floor_identity b x n k t hper
   have hlo1 := Int.floor_le ((b : ℝ) ^ (n + k + t) * x)
   have hhi1 := Int.lt_floor_add_one ((b : ℝ) ^ (n + k + t) * x)
@@ -435,7 +436,8 @@ theorem uniformPeriodicBlockBound_of_ridout {x : ℝ} (hx : DenominatorRidoutBou
           omega
         have hbpow : 2 ^ (n + k) ≤ b ^ (n + k) := Nat.pow_le_pow_left hb _
         have h2eq : 2 ^ (n + k) = 2 * 2 ^ (n + k - 1) := by
-          rw [show n + k = (n + k - 1) + 1 by omega, pow_succ']
+          conv_lhs => rw [show n + k = (n + k - 1) + 1 by omega]
+          rw [pow_succ']
         omega
       have h2q : b ^ (n + k) ≤ 2 * q := by exact_mod_cast hq_ge_half
       omega
@@ -488,7 +490,7 @@ theorem uniformPeriodicBlockBound_of_ridout {x : ℝ} (hx : DenominatorRidoutBou
         congr 1; ring
       rwa [hlhs] at hlt2
     have hexp := (Real.rpow_lt_rpow_left_iff hb1).mp hrpow_lt
-    push_cast at hexp
+    push_cast at hexp ⊢
     linarith
 
 /-! ## Corollary C: Unbounded mixed-radix logarithmic run length -/

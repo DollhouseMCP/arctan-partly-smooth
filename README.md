@@ -4,11 +4,12 @@
 
 > **Status:** Private working repository (Milestone 1: `arctan(1/2)` and rational arctangents `q ∈ ℚ \ {0, ±1}`). Do not publish until independent fidelity review is complete.
 
-## Mathematical Scope & Honest Priority Attribution
+## Mathematical Scope & Prior-Work Attribution
 
-- Unrestricted `μ(arctan(a/b)) = 2` is **already proved** by Casper (Oct 7, 2026) and Chudnovsky (`arXiv:2610.28079`).
-- Denominator Ridout / partly smooth bounds for `π` and `log r` are **already proved** by Yu (`Hexagon 2612.00506v1`, two-sided Ridout for `π`), Darling (`pi-same-base`, partly smooth for `π`), and Krisman (`Hexagon 2612.00577v1`, denominator Ridout for `log r`).
-- **New contribution here:** the **fixed-prime / partly smooth / denominator-Ridout saving** for rational arctangents (`arctan(1/2)` and `u · arctan(q) + v`, `q ∈ ℚ \ {0, ±1}`), establishing:
+- Unrestricted `μ(arctan(a/b)) = 2` is proved by Casper (Oct 7, 2026, Lean 4 verified) and Chudnovsky (`arXiv:2610.28079`), improving upon Bai (`arXiv:2608.19782`, `≤ 8.585166`).
+- Denominator Ridout / partly smooth bounds for `π` and `log r` are proved by Yu (`Hexagon 2612.00506v1`, two-sided Ridout for `π`, covering `arctan(±1) = ±π/4`), Darling (`pi-same-base`, partly smooth for `π`), and Krisman (`Hexagon 2612.00577v1`, denominator Ridout for `log r`).
+- The Dec 7, 2026 unrefereed, non-formalized preprint `aiXiv:2612.02568` (Theorem 1 and §8, including the base `(3 + 4i)/5`) states an adelic bound over `ℚ(i)` that implies the denominator-form Ridout bound for `arctan(1/2)` (and rational arctangents).
+- **Contribution here:** an **independent Lean 4 formalization** (against Mathlib, zero modifications to the vendored complex moving-centre library) of denominator-form Ridout and sharp partly smooth Diophantine approximation for `arctan(1/2)` and rational arctangents `u · arctan(q) + v` (`q ∈ ℚ \ {0, ±1}`, `u ≠ 0`), proving:
   1. **Fixed-base partly smooth bound:** for `b ≥ 2`, `0 ≤ δ ≤ 1`, `ν > 1 + δ`, all sufficiently large `q = c b^n` with `1 ≤ c ≤ q^δ` and all `p ∈ ℤ` (including unreduced fractions) satisfy `|x - p/q| > q^(-ν)`.
   2. **Finite-prime partly smooth bound:** for every finite set `S`, `c_S(q) ≤ q^δ` implies `|x - p/q| > q^(-ν)` for all large `q` and all `p ∈ ℤ`.
   3. **Uniform denominator Ridout bound:** for every finite set `S` and `ε > 0`, `|x - p/q| > s_S(q) · q^(-(2 + ε))` for all large `q` and all `p ∈ ℤ`.

@@ -150,7 +150,7 @@ theorem arctan_half_ridout_denominator :
     rw [hc0, zero_mul] at hqcs
     omega
   have hs_dvd_smooth : s ∣ smoothPart S q := by
-    rw [← Nat.prod_primeFactors_pow_factorization hspos.ne']
+    conv_lhs => rw [Nat.prod_primeFactors_pow_factorization hspos.ne']
     unfold smoothPart
     have hsub : s.primeFactors ⊆ S.filter Nat.Prime := fun l hl =>
       Finset.mem_filter.mpr

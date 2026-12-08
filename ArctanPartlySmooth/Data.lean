@@ -86,9 +86,10 @@ private theorem exists_normalized_good (Good : ℤ × ℕ → Prop)
     induction n with
     | zero => simp [w]
     | succ n ih =>
-      rw [List.range_succ, List.reverse_append, List.map_append, List.prod_append, ih,
-        Finset.prod_range_succ]
-      simp [w, mul_comm]
+      rw [List.range_succ, List.reverse_append, List.reverse_singleton, List.map_append,
+        List.prod_append, List.map_singleton, List.prod_singleton, ih]
+      rw [Finset.prod_range_succ (n := n + 1), hwn]
+      ring
   refine ⟨p, q, w, hw0, hwn, ?_, ?_, ?_⟩
   · intro n
     refine ⟨(hsel n).1, (hsel n).2.1, ?_⟩
@@ -96,7 +97,9 @@ private theorem exists_normalized_good (Good : ℤ × ℕ → Prop)
   · intro i
     cases i with
     | zero => simp [w]
-    | succ n => exact_mod_cast (hsel n).2.2.1
+    | succ n =>
+      rw [hwn]
+      exact_mod_cast (hsel n).2.2.1
   · intro i hi
     obtain ⟨n, rfl⟩ : ∃ n, i = n + 1 := ⟨i - 1, by omega⟩
     have hstep := (hsel n).2.2.2

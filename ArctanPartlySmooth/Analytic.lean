@@ -66,10 +66,10 @@ abbrev Row (a : CircularData d ξ A B nu) (H : ℝ) :=
 abbrev Column (a : CircularData d ξ A B nu) (H : ℝ) :=
   InterpolationMatrix.Column a.w0 (MatrixArithmetic.logWeights a.q) H
 
-noncomputable def omega (a : CircularData d ξ A B nu) : ℂ :=
+noncomputable def omega (_a : CircularData d ξ A B nu) : ℂ :=
   zsqrtdToComplex d (zsqrtdScale d) * (ξ : ℂ)
 
-noncomputable def alpha (a : CircularData d ξ A B nu) : ℂ :=
+noncomputable def alpha (_a : CircularData d ξ A B nu) : ℂ :=
   zsqrtdToComplex d A / zsqrtdToComplex d B
 
 noncomputable def circularCenters (a : CircularData d ξ A B nu) : Fin a.m → ℂ :=
@@ -211,7 +211,7 @@ theorem circular_error_exp (a : CircularData d ξ A B nu) (hnu : 0 ≤ nu)
           (Real.exp nu * Real.exp (-nu * fixedWeights a i)) :=
         mul_le_mul_of_nonneg_left (rpow_neg_le_exp_ceil_log nu hnu hq1) h2dK.le
     _ = Real.exp ((Real.log (2 * Real.sqrt d * (a.K : ℝ)) + nu) - nu * fixedWeights a i) := by
-        rw [sub_eq_add_neg, Real.exp_add, Real.exp_add, Real.exp_log h2dK]
+        rw [sub_eq_add_neg, Real.exp_add, Real.exp_add, Real.exp_log h2dK, neg_mul]
         ring
 
 theorem norm_choiceScalar_le (a : CircularData d ξ A B nu) (hnu : 0 ≤ nu)
@@ -322,7 +322,8 @@ theorem norm_choiceMatrix_le (a : CircularData d ξ A B nu) {H : ℝ} (hH : 0 < 
   let R : NNReal := ⟨a.R0 * a.K, mul_nonneg a.R0_pos.le (Nat.cast_nonneg _)⟩
   have hR1 : 1 ≤ (R : ℝ) := by
     have hK : (1 : ℝ) ≤ a.K := by exact_mod_cast a.K_pos
-    have hR0 : 4 ≤ a.R0 := by nlinarith [a.radius_budget, norm_nonneg (omega a)]
+    have hR0 : 4 ≤ a.R0 := by
+      nlinarith [a.radius_budget, norm_nonneg (zsqrtdToComplex d (zsqrtdScale d) * (ξ : ℂ))]
     change 1 ≤ a.R0 * a.K
     nlinarith
   have hc := RationalLogOAI017.rational_log_center_radius_budget a.K
@@ -407,11 +408,11 @@ theorem circular_minor_expansion (a : CircularData d ξ A B nu) {H : ℝ}
 
 theorem card_choiceFamily_le (a : CircularData d ξ A B nu) (H : ℝ) :
     Fintype.card (ChoiceFamily a H) ≤
-      RationalLogReview.Analytic.translationTermCount a.m a.v0 H ^ actualRowCount a H := by
+      translationTermCount a.m a.v0 H ^ actualRowCount a H := by
   classical
   rw [Fintype.card_pi]
   calc
-    _ ≤ ∏ _r : Row a H, RationalLogReview.Analytic.translationTermCount a.m a.v0 H := by
+    _ ≤ ∏ _r : Row a H, translationTermCount a.m a.v0 H := by
       apply Finset.prod_le_prod
       intro r _
       exact MatrixTranslation.row_term_count (fixedWeights a) H a.v0
@@ -420,7 +421,7 @@ theorem card_choiceFamily_le (a : CircularData d ξ A B nu) (H : ℝ) :
 
 noncomputable def analyticRemainder (a : CircularData d ξ A B nu) (H : ℝ) : ℝ :=
   Collision.collisionRemainder (actualRowCount a H) H +
-    Real.log (RationalLogReview.Analytic.translationTermCount a.m a.v0 H : ℝ) / H
+    Real.log (translationTermCount a.m a.v0 H : ℝ) / H
 
 /-- **Analytic upper bound for `circularSelectedMinor`.** -/
 theorem circular_minor_analytic_bound (a : CircularData d ξ A B nu) (hnu : 0 ≤ nu)
@@ -431,11 +432,11 @@ theorem circular_minor_analytic_bound (a : CircularData d ξ A B nu) (hnu : 0 �
       analyticError a + analyticRemainder a H +
         max (-collisionRate a H)
           (-nu * ((a.A_param : ℝ) * (1 - a.eta) - actualMean a H)) := by
-  have hQ : (0 : ℝ) < RationalLogReview.Analytic.translationTermCount a.m a.v0 H := by
-    unfold RationalLogReview.Analytic.translationTermCount
+  have hQ : (0 : ℝ) < translationTermCount a.m a.v0 H := by
+    unfold translationTermCount
     positivity
   have hc : (Fintype.card (ChoiceFamily a H) : ℝ) ≤
-      (RationalLogReview.Analytic.translationTermCount a.m a.v0 H : ℝ) ^ actualRowCount a H := by
+      (translationTermCount a.m a.v0 H : ℝ) ^ actualRowCount a H := by
     exact_mod_cast card_choiceFamily_le a H
   have hb := DeterminantAnalyticBound.log_norm_sum_le
     (fun f : ChoiceFamily a H => (∏ r, choiceScalar a r (f r)) * (choiceMatrix a selection f).det)
@@ -457,9 +458,9 @@ theorem tendsto_analyticRemainder (a : CircularData d ξ A B nu) :
     · exact mul_pos (by exact_mod_cast lt_of_lt_of_le Nat.zero_lt_one a.K_pos) (pow_pos a.theta_pos _)
     · exact mul_pos (mul_pos (by positivity) a.v0_pos)
         (Finset.prod_pos fun i _ => fixedWeights_pos a i)
-  have hr := RationalLogReview.Analytic.tendsto_collisionRemainder_of_normalized_pow
+  have hr := tendsto_collisionRemainder_of_normalized_pow
     (M := actualRowCount a) hcount hlead
-  have hq := RationalLogReview.Analytic.tendsto_log_translationTermCount_div a.m a.v0_pos
+  have hq := tendsto_log_translationTermCount_div a.m a.v0_pos
   convert! hr.add hq using 1
   norm_num
 

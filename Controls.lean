@@ -215,7 +215,7 @@ theorem negative_control_entry_fixture_puck (q : ℕ) (hq : q ≠ 0) (_heven : 2
   · rintro ⟨w, hw⟩
     have hre : (-15 : ℤ) = 2 * w.re := by
       have := congrArg Zsqrtd.re hw
-      simpa [Zsqrtd.mul_re] using this
+      simpa [Zsqrtd.re_mul] using this
     omega
 
 /-- **Entry-level `arctan(1/2)` fixture wired to `circularColumnScale` and `zsqrtdScale 1` (`2i`):**
@@ -328,7 +328,7 @@ theorem negative_control_entry_fixture_arctan_half_odd_base (q : ℕ) (hq : q �
   · rintro ⟨w, hw⟩
     have hre : (-32 : ℤ) = 3 * w.re := by
       have := congrArg Zsqrtd.re hw
-      simpa [Zsqrtd.mul_re] using this
+      simpa [Zsqrtd.re_mul] using this
     omega
 
 /-- Generic `2×2` matrix over `ℤ[i]` with base `b = 2`, one surviving cheap label (`e _ 0 = 0`),

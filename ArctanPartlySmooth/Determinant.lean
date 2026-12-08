@@ -62,10 +62,12 @@ theorem sum_labels {m K : ℕ} (w : Fin m → ℝ) (w0 H : ℝ) (j : Fin K)
   rw [Fintype.sum_prod_type]
   rw [Finset.sum_eq_single j]
   · simp only [ite_true]
-    rw [Fintype.sum_prod_type, ← Finset.sum_coe_sort]
+    rw [Fintype.sum_prod_type]
+    dsimp only
+    rw [Finset.sum_coe_sort (labels w H) (fun a => ∑ l : Fin (⌊H / w0⌋₊ + 1), f a l.val)]
     apply Finset.sum_congr rfl
     intro a _
-    rw [Fin.sum_univ_eq_sum_range]
+    exact Fin.sum_univ_eq_sum_range (fun l => f a l) (⌊H / w0⌋₊ + 1)
   · intro j' _ hne
     simp [hne]
   · intro h
@@ -101,9 +103,12 @@ theorem clearedCircularMatrix_row_decomposition {m K : ℕ} {w0 v0 θ F H : ℝ}
     (p : Fin m → ℤ) (b : ℕ) (f n q : Fin m → ℕ)
     (hqn : ∀ i, q i = f i * b ^ n i) (hq : ∀ i, 2 ≤ q i) (hw0 : 0 < w0)
     (selection : Row K v0 θ (logWeights q) H → Column w0 (logWeights q) H) :
-    (∀ ρ t, circularLabelScalar (F := F) f q ρ t ∈ (zsqrtdToComplex d).range) ∧
-    (∀ t σ, circularLabelVector d A B p q selection t σ ∈ (zsqrtdToComplex d).range) ∧
-    ∀ ρ σ, clearedCircularMatrix (F := F) d A B p q selection ρ σ =
+    (∀ (ρ : Row K v0 θ (logWeights q) H) (t : Label K (logWeights q) w0 H),
+      circularLabelScalar (F := F) f q ρ t ∈ (zsqrtdToComplex d).range) ∧
+    (∀ (t : Label K (logWeights q) w0 H) (σ : Row K v0 θ (logWeights q) H),
+      circularLabelVector d A B p q selection t σ ∈ (zsqrtdToComplex d).range) ∧
+    ∀ (ρ σ : Row K v0 θ (logWeights q) H),
+      clearedCircularMatrix (F := F) d A B p q selection ρ σ =
       ∑ t : Label K (logWeights q) w0 H,
         ((b : ℂ) ^ (labelCost n t - rowOffset n ρ) *
           circularLabelScalar (F := F) f q ρ t) *
@@ -347,10 +352,11 @@ theorem cheap_card {m : ℕ} (K : ℕ) (w : Fin m → ℝ) (w0 H T : ℝ) :
       refine Finset.mem_product.mpr ⟨Finset.mem_univ _, Finset.mem_product.mpr ⟨?_, Finset.mem_univ _⟩⟩
       simpa [← hveq] using hv
     · intro t1 _ t2 _ heq
-      have h1 : t1.1 = t2.1 := congrArg Prod.fst heq
-      have h2 : t1.2.1.1 = t2.2.1.1 :=
-        Finsupp.equivFunOnFinite.injective (congrArg (fun x => x.2.1) heq)
-      have h3 : t1.2.2 = t2.2.2 := congrArg (fun x => x.2.2) heq
+      dsimp only at heq
+      have h1 : t1.1 = t2.1 := (Prod.mk.inj heq).1
+      have h23 := Prod.mk.inj (Prod.mk.inj heq).2
+      have h2 : t1.2.1.1 = t2.2.1.1 := Finsupp.equivFunOnFinite.injective h23.1
+      have h3 : t1.2.2 = t2.2.2 := h23.2
       exact Prod.ext h1 (Prod.ext (Subtype.ext h2) h3)
   refine hcard.trans_eq ?_
   simp [s, Finset.card_product, Fintype.card_fin]

@@ -32,9 +32,9 @@ noncomputable def zsqrtdToComplex (d : ℕ) : Zsqrtd (-(d : ℤ)) →+* ℂ wher
     have hsq : ((Real.sqrt d : ℝ) : ℂ) * ((Real.sqrt d : ℝ) : ℂ) = (d : ℂ) := by
       rw [← Complex.ofReal_mul, Real.mul_self_sqrt (Nat.cast_nonneg d)]
       exact Complex.ofReal_natCast d
-    simp only [Zsqrtd.mul_re, Zsqrtd.mul_im, Int.cast_add, Int.cast_mul, Int.cast_neg,
+    simp only [Zsqrtd.re_mul, Zsqrtd.im_mul, Int.cast_add, Int.cast_mul, Int.cast_neg,
       Int.cast_natCast]
-    calc ((z.re : ℂ) * (w.re : ℂ) + -(d : ℂ) * ((z.im : ℂ) * (w.im : ℂ))) +
+    calc ((z.re : ℂ) * (w.re : ℂ) + -(d : ℂ) * (z.im : ℂ) * (w.im : ℂ)) +
           ((z.re : ℂ) * (w.im : ℂ) + (z.im : ℂ) * (w.re : ℂ)) *
             ((Real.sqrt d : ℝ) : ℂ) * Complex.I
         = (z.re : ℂ) * (w.re : ℂ) +
@@ -49,8 +49,12 @@ noncomputable def zsqrtdToComplex (d : ℕ) : Zsqrtd (-(d : ℤ)) →+* ℂ wher
           ring
   map_zero' := by simp
   map_add' z w := by
-    simp only [Zsqrtd.add_re, Zsqrtd.add_im, Int.cast_add]
+    simp only [Zsqrtd.re_add, Zsqrtd.im_add, Int.cast_add]
     ring
+
+theorem zsqrtdToComplex_apply (d : ℕ) (z : Zsqrtd (-(d : ℤ))) :
+    zsqrtdToComplex d z = (z.re : ℂ) + (z.im : ℂ) * ((Real.sqrt d : ℝ) : ℂ) * Complex.I :=
+  rfl
 
 @[simp] theorem zsqrtdToComplex_re (d : ℕ) (z : Zsqrtd (-(d : ℤ))) :
     (zsqrtdToComplex d z).re = (z.re : ℝ) := by
@@ -139,20 +143,18 @@ theorem exp_two_mul_I_arctan {d : ℕ} (hd : 1 ≤ d) (a : ℤ) {b : ℕ} (hb : 
     exact (div_eq_iff hcos_pos.ne').mp htan
   have hplus : Complex.exp ((θ : ℂ) * Complex.I) =
       ((Real.cos θ : ℂ) / (b : ℂ)) * zsqrtdToComplex d ⟨(b : ℤ), a⟩ := by
-    rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin, hsin]
-    simp only [zsqrtdToComplex, Int.cast_natCast, t, Complex.ofReal_mul, Complex.ofReal_div,
+    rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin, hsin, zsqrtdToComplex_apply]
+    simp only [Int.cast_natCast, t, Complex.ofReal_mul, Complex.ofReal_div,
       Complex.ofReal_intCast, Complex.ofReal_natCast]
     field_simp [hb_ne]
-    ring
   have hminus : Complex.exp (-((θ : ℂ) * Complex.I)) =
       ((Real.cos θ : ℂ) / (b : ℂ)) * zsqrtdToComplex d ⟨(b : ℤ), -a⟩ := by
     rw [show -((θ : ℂ) * Complex.I) = ((-θ : ℝ) : ℂ) * Complex.I by push_cast; ring,
       Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
-      Real.cos_neg, Real.sin_neg, hsin]
-    simp only [zsqrtdToComplex, Int.cast_natCast, Int.cast_neg, t, Complex.ofReal_neg,
+      Real.cos_neg, Real.sin_neg, hsin, zsqrtdToComplex_apply]
+    simp only [Int.cast_natCast, Int.cast_neg, t, Complex.ofReal_neg,
       Complex.ofReal_mul, Complex.ofReal_div, Complex.ofReal_intCast, Complex.ofReal_natCast]
     field_simp [hb_ne]
-    ring
   have hBne : zsqrtdToComplex d ⟨(b : ℤ), -a⟩ ≠ 0 := by
     intro h0
     have hre := congrArg Complex.re h0
@@ -174,6 +176,7 @@ theorem exp_two_mul_I_arctan {d : ℕ} (hd : 1 ≤ d) (a : ℤ) {b : ℕ} (hb : 
 theorem pow_injective_of_not_root_of_unity {α : ℂ} (hα : α ≠ 0)
     (hrou : ∀ N : ℕ, 0 < N → α ^ N ≠ 1) : Function.Injective (fun j : ℕ => α ^ j) := by
   intro i j hij
+  dsimp only at hij
   by_contra hne
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · have hpow : α ^ (j - i) = 1 := by
@@ -225,15 +228,18 @@ theorem gaussian_unit_not_root_of_unity {a b : ℤ} (ha : a ≠ 0) (hb : b ≠ 0
     have hB_ne' : (b : ℂ) - (a : ℂ) * Complex.I ≠ 0 := hB ▸ hBne
     have hBA_ne : (b : ℂ) ^ 2 + (a : ℂ) ^ 2 ≠ 0 := by exact_mod_cast hden_pos.ne'
     dsimp only [α]
-    rw [hA, hB, inv_div]
+    rw [hA, hB, inv_div, div_add_div _ _ hB_ne' hA_ne']
+    have hnum : ((b : ℂ) + (a : ℂ) * Complex.I) * ((b : ℂ) + (a : ℂ) * Complex.I) +
+        ((b : ℂ) - (a : ℂ) * Complex.I) * ((b : ℂ) - (a : ℂ) * Complex.I) =
+        2 * ((b : ℂ) ^ 2 - (a : ℂ) ^ 2) := by
+      linear_combination 2 * (a : ℂ) ^ 2 * Complex.I_mul_I
+    rw [hnum, show ((b : ℂ) - (a : ℂ) * Complex.I) * ((b : ℂ) + (a : ℂ) * Complex.I) =
+        (b : ℂ) ^ 2 + (a : ℂ) ^ 2 by rw [mul_comm]; exact hAB]
     push_cast
-    field_simp [hA_ne', hB_ne', hBA_ne]
-    linear_combination (-2 * (a : ℂ) ^ 2) * Complex.I_mul_I * ((b : ℂ) ^ 2 + (a : ℂ) ^ 2) +
-      (2 * ((b : ℂ) ^ 2 - (a : ℂ) ^ 2)) * (a : ℂ) ^ 2 * Complex.I_mul_I
+    ring
   rw [hsum_eq] at hsum_int
   have hq_int : IsIntegral ℤ ((2 * (b ^ 2 - a ^ 2) : ℚ) / (b ^ 2 + a ^ 2 : ℚ)) := by
-    have hinj : Function.Injective (algebraMap ℚ ℂ) := Rat.cast_injective
-    exact (isIntegral_algebraMap_iff hinj).mp (by simpa using hsum_int)
+    exact (isIntegral_algebraMap_iff (A := ℚ) (B := ℂ)).mp hsum_int
   obtain ⟨k, hk⟩ := IsIntegrallyClosed.isIntegral_iff.mp hq_int
   have hdvdZ : b ^ 2 + a ^ 2 ∣ 2 * (b ^ 2 - a ^ 2) := by
     refine ⟨k, ?_⟩
@@ -273,9 +279,9 @@ theorem gaussian_unit_not_root_of_unity {a b : ℤ} (ha : a ≠ 0) (hb : b ≠ 0
     ring
   have hdvd4aN : b.natAbs ^ 2 + a.natAbs ^ 2 ∣ 4 * a.natAbs ^ 2 := by
     have h1 : ((b.natAbs ^ 2 + a.natAbs ^ 2 : ℕ) : ℤ) = b ^ 2 + a ^ 2 := by
-      push_cast; rw [Int.natAbs_sq, Int.natAbs_sq]
+      push_cast; rw [sq_abs, sq_abs]
     have h2 : ((4 * a.natAbs ^ 2 : ℕ) : ℤ) = 4 * a ^ 2 := by
-      push_cast; rw [Int.natAbs_sq]
+      push_cast; rw [sq_abs]
     rw [← Int.natCast_dvd_natCast, h1, h2]
     exact hdvd4a
   have hdvd_red : b' ^ 2 + a' ^ 2 ∣ 4 * a' ^ 2 := by
@@ -288,7 +294,7 @@ theorem gaussian_unit_not_root_of_unity {a b : ℤ} (ha : a ≠ 0) (hb : b ≠ 0
     exact (mul_dvd_mul_iff_left (pow_ne_zero 2 hg_pos.ne')).mp hmul
   have hcop_sq : Nat.Coprime (b' ^ 2 + a' ^ 2) (a' ^ 2) := by
     have hba : Nat.Coprime (b' ^ 2) (a' ^ 2) := (hcop.symm.pow_left 2).pow_right 2
-    simpa [Nat.coprime_add_self_right] using hba
+    exact (Nat.coprime_add_self_right.mpr hba.symm).symm
   have hdvd4 : b' ^ 2 + a' ^ 2 ∣ 4 := hcop_sq.dvd_of_dvd_mul_right hdvd_red
   have hle4 : b' ^ 2 + a' ^ 2 ≤ 4 := Nat.le_of_dvd (by decide) hdvd4
   have hge5 : 5 ≤ b' ^ 2 + a' ^ 2 := by
