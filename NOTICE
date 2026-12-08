@@ -1,0 +1,18 @@
+ArctanPartlySmooth — Denominator Ridout and Partly Smooth Diophantine Approximation
+for Rational Arctangents and Imaginary-Quadratic Circular Logarithms (Lean 4)
+Copyright 2026 Mick Darling / Dollhouse Research
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository builds upon and preserves unmodified upstream Apache-2.0 formalizations:
+
+1. `vendor/rational_log/` (OAI017ReviewDelivery, Apache-2.0):
+   - Moving-centre interpolation, analytic determinant collision, and parameter
+     libraries from `r52367950-max/rational-log-irrationality` (Liu, Jiang, and Zhang,
+     arXiv:2610.10192v3) and OpenAI's `openai/math` (`OAI.NumberTheory.PiExponent`,
+     Apache-2.0). See `vendor/rational_log/NOTICE` and `vendor/rational_log/LICENSE`.
+   - Zero files in `vendor/rational_log/` are modified.
+
+2. Partly smooth determinant divisibility and arithmetic comparison architecture:
+   - Adapted from Mick Darling's `DollhouseMCP/pi-same-base` (Apache-2.0),
+     Shawn Krisman's `log-base-b-irrationality-exponent` (Apache-2.0), and
+     Yinkai Yu's `pi-base-b-irrationality-exponent` (Apache-2.0).

@@ -1,0 +1,21 @@
+import ArctanPartlySmooth.Final
+
+#print axioms ArctanPartlySmooth.arctan_half_ridout_denominator
+#print axioms ArctanPartlySmooth.arctan_half_partly_smooth_primes
+#print axioms ArctanPartlySmooth.arctan_half_fixed_base_partly_smooth
+#print axioms ArctanPartlySmooth.arctan_half_base_b_irrationality_exponent_one
+#print axioms ArctanPartlySmooth.arctan_half_fixedBase
+#print axioms ArctanPartlySmooth.arctan_half_partlySmooth
+#print axioms ArctanPartlySmooth.arctan_half_ridout
+#print axioms ArctanPartlySmooth.arctan_half_convergents
+#print axioms ArctanPartlySmooth.arctan_half_periodicBlocks
+#print axioms ArctanPartlySmooth.arctan_half_mixedRadix
+#print axioms ArctanPartlySmooth.arctan_half_fixedBase_exponent
+#print axioms ArctanPartlySmooth.arctan_half_finitePrime_exponent
+#print axioms ArctanPartlySmooth.fixedBase_arctan
+#print axioms ArctanPartlySmooth.theorem1_arctan_partlySmooth
+#print axioms ArctanPartlySmooth.theorem1_arctan_ridout
+#print axioms ArctanPartlySmooth.theorem1_arctan_fixedBase
+#print axioms ArctanPartlySmooth.theorem1_arctan_convergents
+#print axioms ArctanPartlySmooth.theorem1_arctan_periodicBlocks
+#print axioms ArctanPartlySmooth.theorem1_arctan_mixedRadix
