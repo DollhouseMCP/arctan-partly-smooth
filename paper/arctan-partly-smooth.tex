@@ -1,6 +1,9 @@
 \documentclass[11pt]{amsart}
 \usepackage[margin=1.05in]{geometry}
-\usepackage{lmodern,amsmath,amssymb,amsthm,hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
 \newtheorem{theorem}{Theorem}
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\N}{\mathbb{N}}
@@ -9,7 +12,8 @@
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\C}{\mathbb{C}}
 \title[Denominator Ridout for rational arctangents]{Denominator Ridout and partly smooth Diophantine approximation for rational arctangents}
-\author{Working draft for Mick Darling, Dollhouse Research}
+\author[Mick Darling]{Mick Darling\\\NoCaseChange{Dollhouse Research}}
+\hypersetup{pdfauthor={Mick Darling}}
 \date{8 December 2026 \quad \textbf{PRIVATE / ON HOLD}}
 \begin{document}
 \begin{abstract}
@@ -24,15 +28,6 @@ For a finite set $S$ of primes and an integer $q \ge 1$, write
  s_S(q) = \prod_{\ell \in S} \ell^{v_\ell(q)}, \qquad c_S(q) = \frac{q}{s_S(q)}.
 \]
 For algebraic irrationals, Roth's theorem~\cite{Ro} and Ridout's $p$-adic extension~\cite{Ri} establish $\mu(\alpha)=2$ and the sharp two-sided $S$-unit bound; for restricted-base approximation exponents and digit-expansion consequences, see Amou--Bugeaud~\cite{AB} and Bugeaud~\cite{B}. Following the weighted-interpolation and determinant-collision breakthroughs of OpenAI~\cite{OAI} for $\pi$ and Liu--Jiang--Zhang~\cite{L} for $\log r$, denominator-sensitive extensions were established for $\pi$ by Yu~\cite{Y1,Y2} (full two-sided Ridout, which also covers $\arctan(\pm 1) = \pm\pi/4$) and Darling~\cite{D} (partly smooth denominators), and for real and $\ell$-adic logarithms by Krisman~\cite{K1,K2,K3} (base-$b$ and denominator Ridout). For rational arctangents $\arctan(a/b)$, the best classical irrationality measure $\mu(\arctan(1/2)) \le 8.585166$ was due to Bai~\cite{Bai}, and the sharp unrestricted exponent $\mu(\arctan(a/b))=2$ was established by Casper~\cite{Ca} (via a Gaussian-integer moving-centre matrix, Lean~4 verified) and Chudnovsky~\cite{Ch}. Furthermore, the unrefereed, non-formalized preprint~\cite{AiX} (7~December 2026, Theorem~1 and~\S 8, with the explicit base $(3+4i)/5$) states an adelic Ridout-type bound over $\Q(i)$ that implies the denominator-form Ridout bound for $\arctan(1/2)$. The contribution of the present work is an independent, self-contained Lean~4 formalization of the denominator-form Ridout bound, sharp partly smooth exponents, and explicit digit-expansion and continued-fraction corollaries for $\arctan(1/2)$ and all rational arctangents $u\arctan(q) + v$ ($q \in \Q \setminus \{0,\pm 1\}$).
-
-GitHub Actions hosted CI run \#48114402527 formally verified the proof in
-Lean~4 at commit
-\texttt{8703c3e4c4dd8e3c04315186d63cbf7fdb04364d}.
-The Lake build completed 9,800 jobs, including all 11 project modules.
-The project checks found zero
-\texttt{sorry}, \texttt{admit}, or custom axioms. All 21 audited public
-declarations depend on exactly \texttt{[propext, Classical.choice, Quot.sound]}.
-The fidelity controls in \texttt{Controls.lean} exited with status~0.
 
 \begin{theorem}[Denominator Ridout and partly smooth bounds for rational arctangents]\label{thm:main}
 Let $q \in \Q \setminus \{0,\pm 1\}$, $u \in \Q \setminus \{0\}$, and $v \in \Q$, and set $x = u\arctan(q) + v$ (for example $x = \arctan(1/2)$).
@@ -55,6 +50,47 @@ Let $x = u\arctan(q) + v$ be as in Theorem~\ref{thm:main}.
 \end{enumerate}
 \end{corollary}
 
+\subsection{Methodology, Tooling, and Verification}
+
+We used a portable ensemble of modular DollhouseMCP capabilities for
+formalization and audit. The review used
+\nolinkurl{diophantine-transcendence-referee} and
+\nolinkurl{diophantine-restricted-base-audit} for the Diophantine arguments,
+\nolinkurl{lean4-formalization-auditor} and
+\nolinkurl{lean4-statement-and-axiom-audit} for the Lean development, and
+\nolinkurl{research-claims-fact-checker} for research claims.
+
+The iterative author, coordinator, and independent referee workflow
+spanned model families and platforms through OpenAI Codex, Anthropic
+Claude, and Google Antigravity. Mick Darling set the research scope and
+mathematical targets. Jarvis coordinated implementation and verification,
+and an independent referee from a different model family audited the
+proof sources, theorem statements, and continuous integration records.
+
+Mathematical correctness is independent of language models, agents, and
+orchestration. The Lean~4 kernel checks the formal theorems against pinned,
+unmodified upstream dependencies, including Mathlib and the vendored
+complex moving-centre interpolation library. The permitted axioms are
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+GitHub Actions hosted CI run
+\href{https://github.com/DollhouseMCP/arctan-partly-smooth/actions/runs/48114402527}{\#48114402527}
+verified the Lean development at commit
+\texttt{8703c3e4c4dd8e3c04315186d63cbf7fdb04364d}.
+The Lake build completed 9,800 jobs, including all 11 project modules.
+All 21 audited public declarations depend on exactly the three standard
+axioms above. The project source checks found zero \texttt{sorry},
+\texttt{admit}, or custom axioms, and the statement fidelity controls
+in \texttt{Controls.lean} passed.
+
+In a separate local run, \texttt{lean4export} (\texttt{076e8e57}) exported
+the 21 audited declarations and their dependencies for independent kernel
+replay. Nanoda (\texttt{7aa17cf6}) checked 115,921 declarations with zero
+errors. The export SHA-256 digest is
+\begin{quote}
+\texttt{17cee96a031fb0e0a0b5fcf7b1765126e550723c997245f206ca2cac22211501}.
+\end{quote}
+
 \section{Proof outline}
 
 Write $q = a/b_0$ with $a \in \Z\setminus\{0\}$, $b_0 \in \N_{\ge 1}$, and $|a| \ne b_0$. Put $\xi = \arctan(a/b_0)$, $\omega = 2i\xi$, and
@@ -63,7 +99,12 @@ Write $q = a/b_0$ with $a \in \Z\setminus\{0\}$, $b_0 \in \N_{\ge 1}$, and $|a| 
 \]
 Let $A = b_0 + ai$ and $B = b_0 - ai$ in $\Z[i]$. Since $\alpha + \alpha^{-1} = 2(b_0^2 - a^2)/(b_0^2 + a^2)$ is not an integer once $|a|\ne b_0$ (after dividing by $\gcd(|a|,b_0)$, integrality forces $b_0'^2 + a'^2 \mid 4$, impossible for $a'b_0'\ne 0$ and $a'\ne b_0'$), $\alpha$ is not a root of unity, so the multiplicative centres $y_j = \alpha^j$ ($0 \le j < K$) are pairwise distinct in $\C^\times$.
 
-The vendored moving-centre interpolation theorem~\cite{L} (\texttt{DistinctMultiplicative.Degree.Weighted.eventual\_interpolation\_of\_separated\_weights}) accepts arbitrary distinct nonzero complex multiplicative centres $y_j \in \C^\times$ and arbitrary complex additive centres $2i j p_k/q_k \in \C$, producing nonzero full-row minors $\Delta_H$ at cofinally many admissible degrees $H$.
+The vendored moving-centre interpolation theorem~\cite{L} accepts arbitrary
+distinct nonzero complex multiplicative centres $y_j \in \C^\times$ and
+arbitrary complex additive centres $2i j p_k/q_k \in \C$, producing nonzero
+full-row minors $\Delta_H$ at cofinally many admissible degrees $H$. The Lean
+declaration \nolinkurl{eventual_interpolation_of_separated_weights} is in the
+namespace \nolinkurl{OAI.PiExponent.DistinctMultiplicative.Degree.Weighted}.
 
 For partly smooth denominators $q_k = f_k b^{n_k}$ with $n_k \log b \ge U \log q_k$ ($U = 1-\delta$), clearing row $\rho$ by $D_H \prod_k q_k^{-\beta_{\rho,k}}$ and column $\sigma$ by $B^{(K-1)h_\sigma}\prod_k q_k^{\alpha_{\sigma,k}}$ places every entry of the cleared minor in $\Z[i]$: the multiplicative factor becomes $A^{jh} B^{(K-1-j)h} \in \Z[i]$ (depending only on $j$ and the column, hence absorbed into the label vectors), the additive shifts $2i j p_k \in \Z[i]$ stay in the label vectors, and the denominator quotients $q_k^{a_k - \beta_{\rho,k}} = b^{n_k(a_k-\beta_{\rho,k})} f_k^{a_k-\beta_{\rho,k}}$ live strictly in the row-label scalars. Applying pair-exponent multilinear determinant divisibility over the commutative ring $\Z[i]$ extracts a shared power $b^L$ in $\Z[i]$ with a nonzero Gaussian quotient $z \in \Z[i]\setminus\{0\}$. Because $\Q(i)$ has a single Archimedean place, $|z|^2 \in \Z_{\ge 1}$ gives $|z| \ge 1$ with zero Galois-conjugate loss. Combining exact row log return with the extracted share before rounding yields the normalized arithmetic lower bound
 \[
@@ -73,6 +114,7 @@ Meanwhile, the analytic upper bound~\cite{L,OAI} applies verbatim to the complex
 
 Finite-prime inflation via a common-scale covering lemma upgrades fixed-base bounds across all bases $b \ge 2$ to arbitrary finite prime sets $S$ and $0 \le \delta \le 1$. Partitioning $[0,1]$ into $M > 2/\varepsilon$ subintervals of width $< \varepsilon/2$ upgrades finite-prime partly smooth bounds to the uniform denominator Ridout inequality $|x - p/Q| > s_S(Q) Q^{-(2+\varepsilon)}$. Rational affine transfer and Corollaries~(1)--(4) then follow elementarily.
 
+\clearpage
 \begin{thebibliography}{99}
 \bibitem{AiX} Adelic Ridout-type bound for logarithms over $\Q(i)$ (Theorem~1 and~\S 8, base $(3+4i)/5$), unrefereed preprint \texttt{aiXiv:2612.02568}, 7 December 2026.
 \bibitem{AB} M.~Amou and Y.~Bugeaud, \emph{Exponents of Diophantine approximation and expansions in integer bases}, J.~Lond.\ Math.\ Soc.\ (2) \textbf{81} (2010), 297--316.
