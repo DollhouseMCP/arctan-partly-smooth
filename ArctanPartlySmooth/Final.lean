@@ -39,10 +39,10 @@ theorem fixedBase_arctan (q : ℚ) (hq0 : q ≠ 0) (hq1 : |q| ≠ 1) {b : ℕ} (
     intro heq
     apply hq1
     have h1 : |a| = (m : ℤ) := by rwa [abs_of_pos (by exact_mod_cast hm : (0 : ℤ) < m)] at heq
-    have hq_abs : |q| = (|a| : ℚ) / (m : ℚ) := by
+    have hq_abs : |q| = |(a : ℚ)| / (m : ℚ) := by
       have hdef : q = (a : ℚ) / (m : ℚ) := (Rat.num_div_den q).symm
-      rw [hdef, abs_div, abs_of_pos (by exact_mod_cast hm : (0 : ℚ) < m), Int.cast_abs]
-    have h1Q : ((|a| : ℤ) : ℚ) = (m : ℚ) := by exact_mod_cast h1
+      rw [hdef, abs_div, abs_of_pos (by exact_mod_cast hm : (0 : ℚ) < m)]
+    have h1Q : |(a : ℚ)| = (m : ℚ) := by exact_mod_cast h1
     rw [hq_abs, h1Q, div_self (by exact_mod_cast hm.ne')]
   let A : Zsqrtd (-(1 : ℤ)) := ⟨(m : ℤ), a⟩
   let B : Zsqrtd (-(1 : ℤ)) := ⟨(m : ℤ), -a⟩

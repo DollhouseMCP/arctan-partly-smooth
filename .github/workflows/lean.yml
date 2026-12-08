@@ -19,6 +19,12 @@ jobs:
       - name: Fetch Mathlib cache
         run: lake exe cache get
 
+      - name: Cache vendored rational_log build
+        uses: actions/cache@v4
+        with:
+          path: vendor/rational_log/.lake/build
+          key: vendor-rational-log-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'vendor/rational_log/**/*.lean') }}
+
       - name: Build ArctanPartlySmooth
         run: lake build ArctanPartlySmooth.Final
 

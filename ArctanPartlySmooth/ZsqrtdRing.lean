@@ -128,7 +128,7 @@ theorem zsqrtdToComplex_scale (d : ℕ) :
 
 /-- Exact circular-logarithm exponential identity:
 `exp (2 i arctan(a √d / b)) = (b + a √d i) / (b - a √d i)` for every `a : ℤ` and `b > 0`. -/
-theorem exp_two_mul_I_arctan {d : ℕ} (hd : 1 ≤ d) (a : ℤ) {b : ℕ} (hb : 0 < b) :
+theorem exp_two_mul_I_arctan {d : ℕ} (_hd : 1 ≤ d) (a : ℤ) {b : ℕ} (hb : 0 < b) :
     Complex.exp (2 * Complex.I * (Real.arctan ((a : ℝ) * Real.sqrt d / (b : ℝ)) : ℂ)) =
       zsqrtdToComplex d ⟨(b : ℤ), a⟩ / zsqrtdToComplex d ⟨(b : ℤ), -a⟩ := by
   set t : ℝ := (a : ℝ) * Real.sqrt d / (b : ℝ)
