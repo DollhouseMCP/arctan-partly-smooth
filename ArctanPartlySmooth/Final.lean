@@ -40,11 +40,10 @@ theorem fixedBase_arctan (q : ℚ) (hq0 : q ≠ 0) (hq1 : |q| ≠ 1) {b : ℕ} (
     apply hq1
     have h1 : |a| = (m : ℤ) := by rwa [abs_of_pos (by exact_mod_cast hm : (0 : ℤ) < m)] at heq
     have hq_abs : |q| = (|a| : ℚ) / (m : ℚ) := by
-      rw [Rat.cast_id]
       have hdef : q = (a : ℚ) / (m : ℚ) := (Rat.num_div_den q).symm
-      rw [hdef, abs_div, abs_of_pos (by exact_mod_cast hm : (0 : ℚ) < m)]
-      simp [Int.cast_abs]
-    rw [hq_abs, h1, Int.cast_natCast, div_self (by exact_mod_cast hm.ne')]
+      rw [hdef, abs_div, abs_of_pos (by exact_mod_cast hm : (0 : ℚ) < m), Int.cast_abs]
+    have h1Q : ((|a| : ℤ) : ℚ) = (m : ℚ) := by exact_mod_cast h1
+    rw [hq_abs, h1Q, div_self (by exact_mod_cast hm.ne')]
   let A : Zsqrtd (-(1 : ℤ)) := ⟨(m : ℤ), a⟩
   let B : Zsqrtd (-(1 : ℤ)) := ⟨(m : ℤ), -a⟩
   have hAne : A ≠ 0 := by
@@ -83,6 +82,7 @@ theorem arctan_half_fixedBase : StatementArctanHalf_fixedBase := by
 
 /-- **Milestone 1 Flagship (Finite-prime partly smooth for `arctan(1/2)`).** -/
 theorem arctan_half_partlySmooth : StatementArctanHalf_partlySmooth := by
+  unfold StatementArctanHalf_partlySmooth
   simpa using finitePrime_arctan (1 / 2 : ℚ) half_ne_zero abs_half_ne_one
 
 /-- **Milestone 1 Flagship (Uniform denominator Ridout for `arctan(1/2)`):**
@@ -173,7 +173,7 @@ theorem arctan_half_ridout_denominator :
         rw [Real.rpow_neg hqR.le, div_eq_mul_inv]
     _ ≤ (smoothPart S q : ℝ) * (q : ℝ) ^ (-(2 + ε)) :=
         mul_le_mul_of_nonneg_right hs_le (Real.rpow_nonneg hqR.le _)
-    _ < |Real.arctan (1 / 2) - (p : ℝ) / (q : ℝ)| := hlow
+    _ < |Real.arctan (1 / 2 : ℝ) - (p : ℝ) / (q : ℝ)| := hlow
 
 /-- **Headline 2 (Finite-prime partly smooth bound for `arctan(1/2)`):**
 Zero custom definitions — plain Mathlib only. -/
@@ -194,8 +194,10 @@ theorem arctan_half_partly_smooth_primes :
   have hcsR : (c : ℝ) * (s : ℝ) = (q : ℝ) := by exact_mod_cast hqcs.symm
   have hs_ge : (q : ℝ) ^ (1 - δ) ≤ (s : ℝ) := by
     have hmul : (q : ℝ) ^ δ * (q : ℝ) ^ (1 - δ) ≤ (q : ℝ) ^ δ * (s : ℝ) := by
-      rw [← Real.rpow_add hqR, show δ + (1 - δ) = 1 by ring, Real.rpow_one, ← hcsR]
-      exact mul_le_mul_of_nonneg_right hco (Nat.cast_nonneg _)
+      calc (q : ℝ) ^ δ * (q : ℝ) ^ (1 - δ)
+          = (q : ℝ) := by rw [← Real.rpow_add hqR, show δ + (1 - δ) = 1 by ring, Real.rpow_one]
+        _ = (c : ℝ) * (s : ℝ) := hcsR.symm
+        _ ≤ (q : ℝ) ^ δ * (s : ℝ) := mul_le_mul_of_nonneg_right hco (Nat.cast_nonneg _)
     exact le_of_mul_le_mul_left hmul (Real.rpow_pos_of_pos hqR δ)
   have hstep : (q : ℝ) ^ (-(1 + δ + ε)) ≤ (s : ℝ) / (q : ℝ) ^ (2 + ε) := by
     calc (q : ℝ) ^ (-(1 + δ + ε))
