@@ -14,8 +14,8 @@ giving the Gaussian integers `ℤ[i]`) into `ℂ` via `⟨x, y⟩ ↦ x + y √d
   with zero Galois-conjugate loss because `ℚ(√(-d))` has a single Archimedean place;
 * the exact arctangent exponential identity
   `Complex.exp (2 * I * arctan(a √d / b)) = (b + a √d i) / (b - a √d i)`;
-* the elementary non-root-of-unity criterion for rational arctangents `arctan(a / b)`
-  with `a ≠ 0`, `b ≠ 0`, `|a| ≠ |b|`.
+* an integer-trace criterion excluding all roots of unity among the conjugate ratios
+  with nonzero real and imaginary coordinates.
 -/
 
 set_option autoImplicit false
@@ -188,121 +188,90 @@ theorem pow_injective_of_not_root_of_unity {α : ℂ} (hα : α ≠ 0)
       rw [← pow_add, Nat.add_sub_of_le hgt.le, mul_one, hij.symm]
     exact hrou (i - j) (Nat.sub_pos_of_lt hgt) hpow
 
-/-- For `a, b ∈ ℤ` with `a ≠ 0`, `b ≠ 0`, and `|a| ≠ |b|`, the Gaussian-rational unit
-`α = (b + a i) / (b - a i)` is NOT a root of unity. -/
-theorem gaussian_unit_not_root_of_unity {a b : ℤ} (ha : a ≠ 0) (hb : b ≠ 0)
-    (hne : |a| ≠ |b|) (N : ℕ) (hN : 0 < N) :
-    (zsqrtdToComplex 1 ⟨b, a⟩ / zsqrtdToComplex 1 ⟨b, -a⟩) ^ N ≠ 1 := by
-  set α : ℂ := zsqrtdToComplex 1 ⟨b, a⟩ / zsqrtdToComplex 1 ⟨b, -a⟩
+/-- A conjugate ratio with nonzero real and imaginary coordinates is nontorsion
+when its trace is different from the only possible integer traces `-1, 0, 1`. -/
+theorem quadratic_unit_not_root_of_unity {d : ℕ} (hd : 1 ≤ d) {a b : ℤ}
+    (ha : a ≠ 0) (hb : b ≠ 0)
+    (h₁ : a ^ 2 * (d : ℤ) ≠ b ^ 2)
+    (h₃ : a ^ 2 * (d : ℤ) ≠ 3 * b ^ 2)
+    (h₁₃ : 3 * (a ^ 2 * (d : ℤ)) ≠ b ^ 2) (N : ℕ) (hN : 0 < N) :
+    (zsqrtdToComplex d ⟨b, a⟩ / zsqrtdToComplex d ⟨b, -a⟩) ^ N ≠ 1 := by
+  set α : ℂ := zsqrtdToComplex d ⟨b, a⟩ / zsqrtdToComplex d ⟨b, -a⟩
   intro hpow
-  have hBne : zsqrtdToComplex 1 ⟨b, -a⟩ ≠ 0 := by
-    intro h0
-    have hre := congrArg Complex.re h0
-    simp only [zsqrtdToComplex_re, Complex.zero_re] at hre
-    exact hb (by exact_mod_cast hre)
-  have hAne : zsqrtdToComplex 1 ⟨b, a⟩ ≠ 0 := by
-    intro h0
-    have hre := congrArg Complex.re h0
-    simp only [zsqrtdToComplex_re, Complex.zero_re] at hre
-    exact hb (by exact_mod_cast hre)
-  have hα_ne : α ≠ 0 := div_ne_zero hAne hBne
+  have hcoord (c : ℤ) : zsqrtdToComplex d ⟨b, c⟩ ≠ 0 := by
+    intro h
+    apply hb
+    exact_mod_cast (show (b : ℝ) = 0 from by
+      simpa using congrArg Complex.re h)
+  have hα_ne : α ≠ 0 := div_ne_zero (hcoord a) (hcoord (-a))
   have hα_int : IsIntegral ℤ α := by
     refine ⟨Polynomial.X ^ N - 1, Polynomial.monic_X_pow_sub_C 1 hN.ne', ?_⟩
     simp [Polynomial.eval₂_sub, Polynomial.eval₂_X_pow, hpow]
   have hαinv_eq : α⁻¹ = α ^ (N - 1) := by
     apply mul_left_cancel₀ hα_ne
     rw [mul_inv_cancel₀ hα_ne, ← pow_succ', Nat.sub_add_cancel hN, hpow]
-  have hαinv_int : IsIntegral ℤ α⁻¹ := hαinv_eq ▸ hα_int.pow (N - 1)
-  have hsum_int : IsIntegral ℤ (α + α⁻¹) := hα_int.add hαinv_int
-  have hden_pos : (0 : ℤ) < b ^ 2 + a ^ 2 := by nlinarith [sq_pos_of_ne_zero hb, sq_pos_of_ne_zero ha]
-  have hden_ne : ((b ^ 2 + a ^ 2 : ℤ) : ℂ) ≠ 0 := by exact_mod_cast hden_pos.ne'
-  have hsum_eq : α + α⁻¹ = (((2 * (b ^ 2 - a ^ 2) : ℚ) / (b ^ 2 + a ^ 2 : ℚ) : ℚ) : ℂ) := by
-    have hA : zsqrtdToComplex 1 ⟨b, a⟩ = (b : ℂ) + (a : ℂ) * Complex.I := by
-      simp [zsqrtdToComplex]
-    have hB : zsqrtdToComplex 1 ⟨b, -a⟩ = (b : ℂ) - (a : ℂ) * Complex.I := by
-      simp [zsqrtdToComplex, sub_eq_add_neg]
-    have hAB : ((b : ℂ) + (a : ℂ) * Complex.I) * ((b : ℂ) - (a : ℂ) * Complex.I) =
-        (b : ℂ) ^ 2 + (a : ℂ) ^ 2 := by
-      linear_combination -(a : ℂ) ^ 2 * Complex.I_mul_I
-    have hA_ne' : (b : ℂ) + (a : ℂ) * Complex.I ≠ 0 := hA ▸ hAne
-    have hB_ne' : (b : ℂ) - (a : ℂ) * Complex.I ≠ 0 := hB ▸ hBne
-    have hBA_ne : (b : ℂ) ^ 2 + (a : ℂ) ^ 2 ≠ 0 := by exact_mod_cast hden_pos.ne'
+  have hsum_int : IsIntegral ℤ (α + α⁻¹) :=
+    hα_int.add (hαinv_eq ▸ hα_int.pow (N - 1))
+  have hb2 : 0 < b ^ 2 := sq_pos_of_ne_zero hb
+  have hdZ : (0 : ℤ) < d := by exact_mod_cast Nat.succ_le_iff.mp hd
+  have ha2 : 0 < a ^ 2 * (d : ℤ) := mul_pos (sq_pos_of_ne_zero ha) hdZ
+  have hden : 0 < b ^ 2 + a ^ 2 * (d : ℤ) := add_pos hb2 ha2
+  set u : ℂ := (Real.sqrt d : ℝ) * Complex.I
+  have hu : u ^ 2 = -(d : ℂ) := by
+    have hs : ((Real.sqrt d : ℝ) : ℂ) ^ 2 = (d : ℂ) := by
+      exact_mod_cast Real.sq_sqrt (Nat.cast_nonneg d : (0 : ℝ) ≤ d)
+    dsimp only [u]
+    rw [mul_pow, hs, pow_two, Complex.I_mul_I, mul_neg_one]
+  have hA : zsqrtdToComplex d ⟨b, a⟩ = (b : ℂ) + (a : ℂ) * u := by
+    simp [zsqrtdToComplex_apply, u, mul_assoc]
+  have hB : zsqrtdToComplex d ⟨b, -a⟩ = (b : ℂ) - (a : ℂ) * u := by
+    simp [zsqrtdToComplex_apply, u, sub_eq_add_neg, mul_assoc]
+  have hsum : α + α⁻¹ =
+      (((2 * ((b : ℚ) ^ 2 - (a : ℚ) ^ 2 * d)) /
+        ((b : ℚ) ^ 2 + (a : ℚ) ^ 2 * d) : ℚ) : ℂ) := by
     dsimp only [α]
-    rw [hA, hB, inv_div, div_add_div _ _ hB_ne' hA_ne']
-    have hnum : ((b : ℂ) + (a : ℂ) * Complex.I) * ((b : ℂ) + (a : ℂ) * Complex.I) +
-        ((b : ℂ) - (a : ℂ) * Complex.I) * ((b : ℂ) - (a : ℂ) * Complex.I) =
-        2 * ((b : ℂ) ^ 2 - (a : ℂ) ^ 2) := by
-      linear_combination 2 * (a : ℂ) ^ 2 * Complex.I_mul_I
-    rw [hnum, show ((b : ℂ) - (a : ℂ) * Complex.I) * ((b : ℂ) + (a : ℂ) * Complex.I) =
-        (b : ℂ) ^ 2 + (a : ℂ) ^ 2 by rw [mul_comm]; exact hAB]
+    rw [inv_div, div_add_div _ _ (hcoord (-a)) (hcoord a), hA, hB]
     push_cast
-    ring
-  rw [hsum_eq] at hsum_int
-  have hq_int : IsIntegral ℤ ((2 * (b ^ 2 - a ^ 2) : ℚ) / (b ^ 2 + a ^ 2 : ℚ)) := by
-    exact (isIntegral_algebraMap_iff (A := ℚ) (B := ℂ)).mp hsum_int
+    congr 1
+    · linear_combination 2 * (a : ℂ) ^ 2 * hu
+    · linear_combination -(a : ℂ) ^ 2 * hu
+  rw [hsum] at hsum_int
+  have hq_int : IsIntegral ℤ ((2 * ((b : ℚ) ^ 2 - (a : ℚ) ^ 2 * d)) /
+      ((b : ℚ) ^ 2 + (a : ℚ) ^ 2 * d)) :=
+    (isIntegral_algebraMap_iff (A := ℚ) (B := ℂ)).mp hsum_int
   obtain ⟨k, hk⟩ := IsIntegrallyClosed.isIntegral_iff.mp hq_int
-  have hdvdZ : b ^ 2 + a ^ 2 ∣ 2 * (b ^ 2 - a ^ 2) := by
-    refine ⟨k, ?_⟩
-    have hk' : ((k : ℚ)) * (b ^ 2 + a ^ 2 : ℚ) = (2 * (b ^ 2 - a ^ 2) : ℚ) := by
-      have hdenQ : ((b ^ 2 + a ^ 2 : ℤ) : ℚ) ≠ 0 := by exact_mod_cast hden_pos.ne'
-      have hkeq : (k : ℚ) = (2 * (b ^ 2 - a ^ 2) : ℚ) / (b ^ 2 + a ^ 2 : ℚ) := by
-        simpa using hk
-      rw [hkeq, div_mul_cancel₀ _ (by simpa using hdenQ)]
-    have hk'' : (b ^ 2 + a ^ 2 : ℚ) * (k : ℚ) = (2 * (b ^ 2 - a ^ 2) : ℚ) := by linarith
-    exact_mod_cast hk''.symm
-  -- Reduce by g = gcd(|a|, |b|)
-  let g : ℕ := Nat.gcd a.natAbs b.natAbs
-  have hg_pos : 0 < g := Nat.gcd_pos_of_pos_left b.natAbs (Int.natAbs_pos.mpr ha)
-  let a' : ℕ := a.natAbs / g
-  let b' : ℕ := b.natAbs / g
-  have ha_eq : a.natAbs = g * a' := (Nat.mul_div_cancel' (Nat.gcd_dvd_left _ _)).symm
-  have hb_eq : b.natAbs = g * b' := (Nat.mul_div_cancel' (Nat.gcd_dvd_right _ _)).symm
-  have hcop : Nat.Coprime a' b' := Nat.coprime_div_gcd_div_gcd hg_pos
-  have ha'_pos : 0 < a' := by
-    have : 0 < a.natAbs := Int.natAbs_pos.mpr ha
-    rw [ha_eq] at this
-    exact Nat.pos_of_mul_pos_left this
-  have hb'_pos : 0 < b' := by
-    have : 0 < b.natAbs := Int.natAbs_pos.mpr hb
-    rw [hb_eq] at this
-    exact Nat.pos_of_mul_pos_left this
-  have hne' : a' ≠ b' := by
-    intro heq
-    apply hne
-    have hna : a.natAbs = b.natAbs := by rw [ha_eq, hb_eq, heq]
-    have : (a.natAbs : ℤ) = (b.natAbs : ℤ) := by exact_mod_cast hna
-    simpa [Int.natCast_natAbs] using this
-  have hdvd4a : b ^ 2 + a ^ 2 ∣ 4 * a ^ 2 := by
-    have h1 : b ^ 2 + a ^ 2 ∣ 2 * (b ^ 2 + a ^ 2) := dvd_mul_left _ _
-    have h2 : b ^ 2 + a ^ 2 ∣ 2 * (b ^ 2 + a ^ 2) - 2 * (b ^ 2 - a ^ 2) := dvd_sub h1 hdvdZ
-    convert h2 using 1
-    ring
-  have hdvd4aN : b.natAbs ^ 2 + a.natAbs ^ 2 ∣ 4 * a.natAbs ^ 2 := by
-    have h1 : ((b.natAbs ^ 2 + a.natAbs ^ 2 : ℕ) : ℤ) = b ^ 2 + a ^ 2 := by
-      push_cast; rw [sq_abs, sq_abs]
-    have h2 : ((4 * a.natAbs ^ 2 : ℕ) : ℤ) = 4 * a ^ 2 := by
-      push_cast; rw [sq_abs]
-    rw [← Int.natCast_dvd_natCast, h1, h2]
-    exact hdvd4a
-  have hdvd_red : b' ^ 2 + a' ^ 2 ∣ 4 * a' ^ 2 := by
-    have hmul : g ^ 2 * (b' ^ 2 + a' ^ 2) ∣ g ^ 2 * (4 * a' ^ 2) := by
-      have e1 : b.natAbs ^ 2 + a.natAbs ^ 2 = g ^ 2 * (b' ^ 2 + a' ^ 2) := by
-        rw [ha_eq, hb_eq]; ring
-      have e2 : 4 * a.natAbs ^ 2 = g ^ 2 * (4 * a' ^ 2) := by
-        rw [ha_eq]; ring
-      rwa [← e1, ← e2]
-    exact (mul_dvd_mul_iff_left (pow_ne_zero 2 hg_pos.ne')).mp hmul
-  have hcop_sq : Nat.Coprime (b' ^ 2 + a' ^ 2) (a' ^ 2) := by
-    have hba : Nat.Coprime (b' ^ 2) (a' ^ 2) := (hcop.symm.pow_left 2).pow_right 2
-    exact (Nat.coprime_add_self_right.mpr hba.symm).symm
-  have hdvd4 : b' ^ 2 + a' ^ 2 ∣ 4 := hcop_sq.dvd_of_dvd_mul_right hdvd_red
-  have hle4 : b' ^ 2 + a' ^ 2 ≤ 4 := Nat.le_of_dvd (by decide) hdvd4
-  have hge5 : 5 ≤ b' ^ 2 + a' ^ 2 := by
-    rcases lt_or_gt_of_ne hne' with hlt | hgt
-    · have : 2 ≤ b' := by omega
-      nlinarith
-    · have : 2 ≤ a' := by omega
-      nlinarith
-  omega
+  have hdenQ : (b : ℚ) ^ 2 + (a : ℚ) ^ 2 * d ≠ 0 := by exact_mod_cast hden.ne'
+  have hkZ : k * (b ^ 2 + a ^ 2 * (d : ℤ)) = 2 * (b ^ 2 - a ^ 2 * (d : ℤ)) := by
+    exact_mod_cast (eq_div_iff hdenQ).mp (show (k : ℚ) = _ from hk)
+  have hklo : -2 < k := by
+    apply lt_of_mul_lt_mul_right _ hden.le
+    rw [hkZ]
+    linarith
+  have hkhi : k < 2 := by
+    apply lt_of_mul_lt_mul_right _ hden.le
+    rw [hkZ]
+    linarith
+  have hk_cases : k = -1 ∨ k = 0 ∨ k = 1 := by omega
+  rcases hk_cases with hk' | hk' | hk' <;> rw [hk'] at hkZ
+  · exact h₃ (by linarith)
+  · exact h₁ (by linarith)
+  · exact h₁₃ (by linarith)
+
+/-- For `a, b ∈ ℤ` with `a ≠ 0`, `b ≠ 0`, and `|a| ≠ |b|`, the Gaussian-rational unit
+`α = (b + a i) / (b - a i)` has infinite multiplicative order. -/
+theorem gaussian_unit_not_root_of_unity {a b : ℤ} (ha : a ≠ 0) (hb : b ≠ 0)
+    (hne : |a| ≠ |b|) (N : ℕ) (hN : 0 < N) :
+    (zsqrtdToComplex 1 ⟨b, a⟩ / zsqrtdToComplex 1 ⟨b, -a⟩) ^ N ≠ 1 := by
+  have no_three {x y : ℤ} (hy : y ≠ 0) : x ^ 2 ≠ 3 * y ^ 2 := by
+    intro h
+    have hyQ : (y : ℚ) ≠ 0 := by exact_mod_cast hy
+    have hQ : (x : ℚ) ^ 2 = 3 * (y : ℚ) ^ 2 := by exact_mod_cast h
+    have hs : IsSquare (3 : ℚ) := ⟨(x : ℚ) / y, by
+      rw [← sq, div_pow, hQ, mul_div_cancel_right₀ _ (pow_ne_zero _ hyQ)]⟩
+    exact Nat.prime_three.not_isSquare (Rat.isSquare_natCast_iff.mp hs)
+  apply quadratic_unit_not_root_of_unity le_rfl ha hb _ _ _ N hN
+  · simpa [sq_eq_sq_iff_abs_eq_abs] using hne
+  · simpa using no_three (x := a) hb
+  · simpa [eq_comm] using no_three (x := b) ha
 
 end ArctanPartlySmooth

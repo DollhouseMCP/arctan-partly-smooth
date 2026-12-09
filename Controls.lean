@@ -360,4 +360,218 @@ theorem negative_control_sharpness (b : ℕ) (hb : 2 ≤ b) (δ : ℝ) (hδ0 : 0
     ArctanPartlySmooth.fixedBase_sharp_unbounded hirr hb hδ0 hδ1 Q
   exact not_lt_of_ge hle (hQ c n hc hq hco p)
 
+
+/-! ## 6. Imaginary-quadratic angle statements and controls -/
+
+section QuadraticAngles
+
+open ArctanPartlySmooth
+
+section Arctan
+
+variable {d : ℕ} (hd : 1 ≤ d) (q : ℚ) (hq0 : q ≠ 0)
+  (h₁ : q ^ 2 * d ≠ 1) (h₃ : q ^ 2 * d ≠ 3) (h₁₃ : 3 * (q ^ 2 * d) ≠ 1)
+
+include hd hq0 h₁ h₃ h₁₃
+
+example :
+    ∀ S : Finset ℕ, ∀ ε : ℝ, 0 < ε →
+      ∃ Q : ℕ, ∀ m : ℕ, Q ≤ m → ∀ p : ℤ,
+        ((∏ ℓ ∈ S.filter Nat.Prime, ℓ ^ m.factorization ℓ : ℕ) : ℝ) *
+          (m : ℝ) ^ (-(2 + ε)) < |Real.arctan ((q : ℝ) * Real.sqrt d) / Real.sqrt d - (p : ℝ) / m| :=
+  ridout_arctan_quadratic hd q hq0 h₁ h₃ h₁₃
+
+example :
+    ∀ S : Finset ℕ, ∀ δ ν : ℝ, 0 ≤ δ → δ ≤ 1 → 1 + δ < ν →
+      ∃ Q : ℕ, ∀ m : ℕ, Q ≤ m →
+        ((m / (∏ ℓ ∈ S.filter Nat.Prime, ℓ ^ m.factorization ℓ) : ℕ) : ℝ) ≤ (m : ℝ) ^ δ →
+        ∀ p : ℤ, (m : ℝ) ^ (-ν) < |Real.arctan ((q : ℝ) * Real.sqrt d) / Real.sqrt d - (p : ℝ) / m| :=
+  finitePrime_arctan_quadratic hd q hq0 h₁ h₃ h₁₃
+
+example (b : ℕ) (hb : 2 ≤ b) :
+    ∀ δ ν : ℝ, 0 ≤ δ → δ ≤ 1 → 1 + δ < ν →
+      ∃ Q : ℕ, ∀ c n : ℕ, 1 ≤ c → Q ≤ c * b ^ n →
+        (c : ℝ) ≤ ((c * b ^ n : ℕ) : ℝ) ^ δ → ∀ p : ℤ,
+        ((c * b ^ n : ℕ) : ℝ) ^ (-ν) <
+          |Real.arctan ((q : ℝ) * Real.sqrt d) / Real.sqrt d - (p : ℝ) / ((c * b ^ n : ℕ) : ℝ)| :=
+  fixedBase_arctan_quadratic hd q hq0 h₁ h₃ h₁₃ hb
+
+end Arctan
+
+section Arccos
+
+variable {d : ℕ} (hd : 1 ≤ d) (r t : ℚ) (hr : |r| < 1)
+  (hr0 : r ≠ 0) (hrhalf : r ^ 2 ≠ 1 / 4) (hmatch : 1 - r ^ 2 = d * t ^ 2)
+
+include hd hr hr0 hrhalf hmatch
+
+example :
+    ∀ S : Finset ℕ, ∀ ε : ℝ, 0 < ε →
+      ∃ Q : ℕ, ∀ m : ℕ, Q ≤ m → ∀ p : ℤ,
+        ((∏ ℓ ∈ S.filter Nat.Prime, ℓ ^ m.factorization ℓ : ℕ) : ℝ) *
+          (m : ℝ) ^ (-(2 + ε)) < |Real.arccos (r : ℝ) / Real.sqrt d - (p : ℝ) / m| :=
+  ridout_arccos_quadratic hd r t hr hr0 hrhalf hmatch
+
+example :
+    ∀ S : Finset ℕ, ∀ δ ν : ℝ, 0 ≤ δ → δ ≤ 1 → 1 + δ < ν →
+      ∃ Q : ℕ, ∀ m : ℕ, Q ≤ m →
+        ((m / (∏ ℓ ∈ S.filter Nat.Prime, ℓ ^ m.factorization ℓ) : ℕ) : ℝ) ≤ (m : ℝ) ^ δ →
+        ∀ p : ℤ, (m : ℝ) ^ (-ν) < |Real.arccos (r : ℝ) / Real.sqrt d - (p : ℝ) / m| :=
+  finitePrime_arccos_quadratic hd r t hr hr0 hrhalf hmatch
+
+example (b : ℕ) (hb : 2 ≤ b) :
+    ∀ δ ν : ℝ, 0 ≤ δ → δ ≤ 1 → 1 + δ < ν →
+      ∃ Q : ℕ, ∀ c n : ℕ, 1 ≤ c → Q ≤ c * b ^ n →
+        (c : ℝ) ≤ ((c * b ^ n : ℕ) : ℝ) ^ δ → ∀ p : ℤ,
+        ((c * b ^ n : ℕ) : ℝ) ^ (-ν) <
+          |Real.arccos (r : ℝ) / Real.sqrt d - (p : ℝ) / ((c * b ^ n : ℕ) : ℝ)| :=
+  fixedBase_arccos_quadratic hd r t hr hr0 hrhalf hmatch hb
+
+end Arccos
+
+section Arcsin
+
+variable {d : ℕ} (hd : 1 ≤ d) (r t : ℚ) (hr : |r| < 1)
+  (hr0 : r ≠ 0) (hrhalf : r ^ 2 ≠ 1 / 4) (hmatch : 1 - r ^ 2 = d * t ^ 2)
+
+include hd hr hr0 hrhalf hmatch
+
+example :
+    ∀ S : Finset ℕ, ∀ ε : ℝ, 0 < ε →
+      ∃ Q : ℕ, ∀ m : ℕ, Q ≤ m → ∀ p : ℤ,
+        ((∏ ℓ ∈ S.filter Nat.Prime, ℓ ^ m.factorization ℓ : ℕ) : ℝ) *
+          (m : ℝ) ^ (-(2 + ε)) < |Real.arcsin (r : ℝ) / Real.sqrt d - (p : ℝ) / m| :=
+  ridout_arcsin_quadratic hd r t hr hr0 hrhalf hmatch
+
+example :
+    ∀ S : Finset ℕ, ∀ δ ν : ℝ, 0 ≤ δ → δ ≤ 1 → 1 + δ < ν →
+      ∃ Q : ℕ, ∀ m : ℕ, Q ≤ m →
+        ((m / (∏ ℓ ∈ S.filter Nat.Prime, ℓ ^ m.factorization ℓ) : ℕ) : ℝ) ≤ (m : ℝ) ^ δ →
+        ∀ p : ℤ, (m : ℝ) ^ (-ν) < |Real.arcsin (r : ℝ) / Real.sqrt d - (p : ℝ) / m| :=
+  finitePrime_arcsin_quadratic hd r t hr hr0 hrhalf hmatch
+
+example (b : ℕ) (hb : 2 ≤ b) :
+    ∀ δ ν : ℝ, 0 ≤ δ → δ ≤ 1 → 1 + δ < ν →
+      ∃ Q : ℕ, ∀ c n : ℕ, 1 ≤ c → Q ≤ c * b ^ n →
+        (c : ℝ) ≤ ((c * b ^ n : ℕ) : ℝ) ^ δ → ∀ p : ℤ,
+        ((c * b ^ n : ℕ) : ℝ) ^ (-ν) <
+          |Real.arcsin (r : ℝ) / Real.sqrt d - (p : ℝ) / ((c * b ^ n : ℕ) : ℝ)| :=
+  fixedBase_arcsin_quadratic hd r t hr hr0 hrhalf hmatch hb
+
+end Arcsin
+
+example {d : ℕ} (hd : 1 ≤ d) {a b : ℤ} (ha : a ≠ 0) (hb : b ≠ 0)
+    (h₁ : a ^ 2 * (d : ℤ) ≠ b ^ 2) (h₃ : a ^ 2 * (d : ℤ) ≠ 3 * b ^ 2)
+    (h₁₃ : 3 * (a ^ 2 * (d : ℤ)) ≠ b ^ 2) (N : ℕ) (hN : 0 < N) :
+    (zsqrtdToComplex d ⟨b, a⟩ / zsqrtdToComplex d ⟨b, -a⟩) ^ N ≠ 1 :=
+  quadratic_unit_not_root_of_unity hd ha hb h₁ h₃ h₁₃ N hN
+
+example {d : ℕ} {a k : ℤ} {b : ℕ}
+    (hb : 0 < b) (hk : 0 < k) (hr : |(a : ℝ) / b| < 1)
+    (hmatch : (b : ℤ) ^ 2 - a ^ 2 = (d : ℤ) * k ^ 2) :
+    Complex.exp (2 * Complex.I * (Real.arcsin ((a : ℝ) / b) : ℂ)) =
+      zsqrtdToComplex d ⟨-a, k⟩ / zsqrtdToComplex d ⟨a, k⟩ :=
+  exp_two_mul_I_arcsin hb hk hr hmatch
+
+example : DenominatorRidoutBound (Real.arctan (Real.sqrt 2) / Real.sqrt 2) := by
+  simpa using ridout_arctan_quadratic (d := 2)
+    (by decide) 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+example : DenominatorRidoutBound (Real.arccos (1 / 3) / Real.sqrt 2) := by
+  simpa using ridout_arccos_quadratic (d := 2)
+    (by decide) (1 / 3) (2 / 3) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+example : DenominatorRidoutBound (Real.arcsin (1 / 3) / Real.sqrt 2) := by
+  simpa using ridout_arcsin_quadratic (d := 2)
+    (by decide) (1 / 3) (2 / 3) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+example :
+    Complex.exp (2 * Complex.I * (Real.arcsin (1 / 3) : ℂ)) =
+      zsqrtdToComplex 2 ⟨-1, 2⟩ / zsqrtdToComplex 2 ⟨1, 2⟩ := by
+  simpa using exp_two_mul_I_arcsin (d := 2) (a := 1) (k := 2) (b := 3)
+    (by decide) (by decide) (by norm_num) (by norm_num)
+
+example : DenominatorRidoutBound (Real.arccos (-(1 / 3)) / Real.sqrt 2) := by
+  simpa using ridout_arccos_quadratic (d := 2)
+    (by decide) (-(1 / 3)) (-(2 / 3)) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+example : DenominatorRidoutBound (Real.arccos (3 / 4) / Real.sqrt 7) := by
+  simpa using ridout_arccos_quadratic (d := 7)
+    (by decide) (3 / 4) (1 / 4) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+example : DenominatorRidoutBound (Real.arccos (1 / 4) / Real.sqrt 15) := by
+  simpa using ridout_arccos_quadratic (d := 15)
+    (by decide) (1 / 4) (1 / 4) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+example : DenominatorRidoutBound (Real.arctan (2 * Real.sqrt 3) / Real.sqrt 3) := by
+  simpa using ridout_arctan_quadratic (d := 3)
+    (by decide) 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+-- A nonsquarefree field parameter is allowed when the same radical is used throughout.
+example : DenominatorRidoutBound (Real.arccos (1 / 3) / Real.sqrt 8) := by
+  simpa using ridout_arccos_quadratic (d := 8)
+    (by decide) (1 / 3) (1 / 3) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+-- Each arctangent torsion equality is realized, in the Gaussian and Eisenstein cases.
+example : (1 : ℚ) ^ 2 * 1 = 1 ∧ (1 : ℚ) ^ 2 * 3 = 3 ∧
+    3 * ((1 / 3 : ℚ) ^ 2 * 3) = 1 := by norm_num
+
+example : Real.arctan 1 = Real.pi / 4 := Real.arctan_one
+
+example : Real.arctan (Real.sqrt 3) / Real.sqrt 3 = Real.pi / (3 * Real.sqrt 3) := by
+  rw [Real.arctan_sqrt_three, div_div]
+
+example : Real.arctan ((1 / 3) * Real.sqrt 3) / Real.sqrt 3 =
+    Real.pi / (6 * Real.sqrt 3) := by
+  have hs : (0 : ℝ) < Real.sqrt 3 := by positivity
+  rw [show (1 / 3) * Real.sqrt 3 = (Real.sqrt 3)⁻¹ by
+    field_simp
+    nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num)],
+    Real.arctan_inv_sqrt_three, div_div]
+
+-- The endpoints and zero are outside the stated domain, including π / √3 at r = -1.
+example : (¬ |(-1 : ℚ)| < 1) ∧ (¬ |(1 : ℚ)| < 1) ∧
+    ¬ (0 : ℚ) ≠ 0 := by norm_num
+
+example : Real.arccos (-1) / Real.sqrt 3 = Real.pi / Real.sqrt 3 := by
+  rw [Real.arccos_neg_one]
+
+example : Real.arcsin (1 / 2) = Real.pi / 6 := by
+  rw [← Real.sin_pi_div_six, Real.arcsin_sin] <;> linarith [Real.pi_pos]
+
+example : ((1 / 2 : ℚ) ^ 2 = 1 / 4) ∧ ((-(1 / 2) : ℚ) ^ 2 = 1 / 4) ∧
+    1 - (1 / 2 : ℚ) ^ 2 = 3 * (1 / 2 : ℚ) ^ 2 := by norm_num
+
+-- Specialize δ = 0 for a pure-smooth denominator family and a pure base-power family.
+example (S : Finset ℕ) (ν : ℝ) (hν : 1 < ν) :
+    ∃ Q : ℕ, ∀ m : ℕ, 0 < m → Q ≤ m →
+      (∀ p : ℕ, p.Prime → p ∣ m → p ∈ S) → ∀ a : ℤ,
+        (m : ℝ) ^ (-ν) < |Real.arcsin (1 / 3) / Real.sqrt 2 - (a : ℝ) / m| := by
+  have h : FinitePrimeLowerBound (Real.arcsin (1 / 3) / Real.sqrt 2) := by
+    simpa using finitePrime_arcsin_quadratic (d := 2)
+      (by decide) (1 / 3) (2 / 3) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨Q, hQ⟩ := h S 0 ν le_rfl zero_le_one (by simpa using hν)
+  refine ⟨Q, fun m hm hlarge hs a => hQ m hlarge ?_ a⟩
+  rw [cofactorPart_eq_one_of_primeFactors_subset hm (fun p hp =>
+    hs p (Nat.prime_of_mem_primeFactors hp) (Nat.dvd_of_mem_primeFactors hp))]
+  simp
+
+example (b : ℕ) (hb : 2 ≤ b) (ν : ℝ) (hν : 1 < ν) :
+    ∃ Q : ℕ, ∀ n : ℕ, Q ≤ b ^ n → ∀ p : ℤ,
+      ((b ^ n : ℕ) : ℝ) ^ (-ν) < |Real.arccos (1 / 3) / Real.sqrt 2 - (p : ℝ) / (b : ℝ) ^ n| := by
+  have h : FixedBaseLowerBound (Real.arccos (1 / 3) / Real.sqrt 2) b := by
+    simpa using fixedBase_arccos_quadratic (d := 2)
+      (by decide) (1 / 3) (2 / 3) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hb
+  obtain ⟨Q, hQ⟩ := h 0 ν le_rfl zero_le_one (by simpa using hν)
+  refine ⟨Q, fun n hn p => ?_⟩
+  simpa using hQ 1 n le_rfl (by simpa using hn) (by simp) p
+
+example (b : ℕ) (hb : 2 ≤ b) :
+    baseExponent b (Real.arctan (Real.sqrt 2) / Real.sqrt 2) = 1 := by
+  apply baseExponent_eq_one _ hb
+  simpa using finitePrime_arctan_quadratic (d := 2)
+    (by decide) 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+end QuadraticAngles
+
 end ArctanPartlySmoothControls

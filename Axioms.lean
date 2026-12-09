@@ -1,7 +1,7 @@
 import ArctanPartlySmooth.Final
 
 /-!
-# Axiom Hygiene Audit for Milestone 1 (`arctan(1/2)` and Rational Arctangents)
+# Axiom Hygiene Audit for Rational and Imaginary-Quadratic Angles
 
 Every declaration below must depend ONLY on Lean's standard core axioms:
 `[propext, Classical.choice, Quot.sound]`.
@@ -38,3 +38,21 @@ Every declaration below must depend ONLY on Lean's standard core axioms:
 #print axioms ArctanPartlySmooth.theorem1_arctan_convergents
 #print axioms ArctanPartlySmooth.theorem1_arctan_periodicBlocks
 #print axioms ArctanPartlySmooth.theorem1_arctan_mixedRadix
+
+-- Legacy arctangent assembly and its circular-logarithm input:
+#print axioms ArctanPartlySmooth.finitePrime_arctan
+#print axioms ArctanPartlySmooth.gaussian_unit_not_root_of_unity
+#print axioms ArctanPartlySmooth.exp_two_mul_I_arctan
+
+-- Imaginary-quadratic circular-logarithm inputs and denominator bounds:
+#print axioms ArctanPartlySmooth.quadratic_unit_not_root_of_unity
+#print axioms ArctanPartlySmooth.exp_two_mul_I_arcsin
+#print axioms ArctanPartlySmooth.ridout_arctan_quadratic
+#print axioms ArctanPartlySmooth.finitePrime_arctan_quadratic
+#print axioms ArctanPartlySmooth.fixedBase_arctan_quadratic
+#print axioms ArctanPartlySmooth.ridout_arccos_quadratic
+#print axioms ArctanPartlySmooth.finitePrime_arccos_quadratic
+#print axioms ArctanPartlySmooth.fixedBase_arccos_quadratic
+#print axioms ArctanPartlySmooth.ridout_arcsin_quadratic
+#print axioms ArctanPartlySmooth.finitePrime_arcsin_quadratic
+#print axioms ArctanPartlySmooth.fixedBase_arcsin_quadratic
