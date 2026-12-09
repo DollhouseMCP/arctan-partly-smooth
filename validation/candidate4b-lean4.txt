@@ -1,0 +1,28 @@
+Candidate 4B local Lean 4 verification
+UTC date: 2026-12-09
+Verified source commit: 1e770a303d116f29242a48e9bd4061c6b9fdfed6
+Lean toolchain: leanprover/lean4:v4.34.1
+Mathlib: d13f23b723b8a846827a245b89c10fc7d3f11612
+
+Local CI checks (taskpolicy -b)
+lake exe cache get: passed
+lake build: Build completed successfully (9802 jobs).
+lake build ArctanPartlySmooth.Final: Build completed successfully (9801 jobs).
+lake env lean Axioms.lean: 35 audited declarations with exactly [propext, Classical.choice, Quot.sound]
+lake env lean Controls.lean: passed
+CI forbidden-source-token check: passed
+git diff origin/main -- vendor/: empty
+
+Local independent kernel replay (taskpolicy -b)
+lean4export: 076e8e57707e813375e8f9da8bf989799ace9680 (built with leanprover/lean4:v4.34.1)
+Nanoda: 7aa17cf6d5aca6a298db935f5a317076db2d1e25
+Permitted axioms: [propext, Classical.choice, Quot.sound]
+The export roots are the #print axioms declarations in Axioms.lean.
+The exporter loaded ArctanPartlySmooth.Final from the successful target build,
+using a snapshot of those project objects and the verified pinned dependency cache.
+Nanoda used two threads, Nat and String extensions, and hard errors on unpermitted axioms.
+Local export SHA-256: ae726a7138f67dd73f4cdecb379d6192dbbeb390784b63c4d4bd9a42266fc8d7
+Nanoda checked 116088 declarations with no errors.
+
+Paper
+Tectonic completed without warnings. All five pages were rendered and inspected.
