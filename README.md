@@ -9,7 +9,7 @@
 - For algebraic irrational targets, [Ridout's 1957 restricted-denominator theorem](https://doi.org/10.1112/S0025579300001182) and [1958 $p$-adic extension of Roth's theorem](https://doi.org/10.1112/S0025579300001339) provide the classical precedent.
 - [Ryan Matthew Casper](https://github.com/Mattie/math/blob/main/preprints/The-irrationality-exponent-of-nonzero-rational-arctangents-is-2-October-7-2026/build/manuscript.md) and [Gregory V. Chudnovsky](https://arxiv.org/abs/2610.28079) (Corollary 4.3) give the unrestricted exponent `μ(arctan(r)) = 2` for nonzero rational `r`. [Yufei Bai](https://arxiv.org/abs/2608.19782) previously gave the upper bound 8.585166 for `arctan(1/2)`.
 - [Yin-Kai Yu](https://hexagonmath.org/2612.00506v1) gives a two-sided Ridout bound for `π`, which transfers to `arctan(±1) = ±π/4`. [Mick Darling](https://github.com/DollhouseMCP/pi-same-base) treats partly smooth denominators for `π`, and [Shawn Krisman](https://hexagonmath.org/2612.00577v1) gives the denominator form for logarithms of positive rational numbers.
-- The [7 December 2026 aiXiv preprint](https://aixiv.online/abs/2612.02568) states a related adelic bound for logarithms over number fields (Theorem 1). Its Gaussian example with base `(3 + 4i)/5` (§8) is relevant to `arctan(1/2)`. The preprint reports that it has had no peer review or Lean formalization.
+- Theorem 1 of [aiXiv:2612.02568](https://aixiv.online/abs/2612.02568) (7 December 2026, unrefereed, with no reported Lean formalization) gives an adelic bound for logarithms over number fields that appears to imply the normalized imaginary-quadratic denominator bounds below. Its Gaussian example with base `(3 + 4i)/5` (§8) is relevant to `arctan(1/2)`.
 - **Contribution here:** an **independent Lean 4 formalization** (against Mathlib and the unmodified vendored complex moving-centre library) of denominator-form Ridout and sharp partly smooth Diophantine approximation for `arctan(1/2)` and rational arctangents `u · arctan(q) + v` (`q ∈ ℚ \ {0, ±1}`, `u ≠ 0`), proving:
   1. **Fixed-base partly smooth bound:** for `b ≥ 2`, `0 ≤ δ ≤ 1`, `ν > 1 + δ`, all sufficiently large `q = c b^n` with `1 ≤ c ≤ q^δ` and all `p ∈ ℤ` (including unreduced fractions) satisfy `|x - p/q| > q^(-ν)`.
   2. **Finite-prime partly smooth bound:** for every finite set `S`, `c_S(q) ≤ q^δ` implies `|x - p/q| > q^(-ν)` for all large `q` and all `p ∈ ℤ`.
@@ -24,7 +24,7 @@ The four sharpness and exponent equalities are proved in `Corollaries.lean` by `
 
 ## Normalized imaginary-quadratic angles
 
-Theorem 1 of the unrefereed aiXiv preprint is the analytic precedent. It gives an adelic bound for one logarithm over a number field, with a denominator factor in relative projective height. This Lean 4 extension reuses this repository's moving-centre proof for rational approximants and extends its Gaussian case to every natural number $d$ with $1\le d$. [aiXiv:2612.02568, Theorem 1](https://aixiv.online/html/2612.02568v1#S1)
+Theorem 1 gives a denominator factor in relative projective height for one logarithm over a number field and appears to imply the normalized bounds below. Candidate 4B is an independent, machine-checked Lean 4 formalization that extends this repository's $d=1$ moving-centre proof for rational approximants to all integers $d\ge1$. [aiXiv:2612.02568, Theorem 1](https://aixiv.online/html/2612.02568v1#S1)
 
 | Target $x$ | Exact input hypotheses in addition to $d\in\mathbb N$, $1\le d$ | Lean declarations |
 | --- | --- | --- |
@@ -65,7 +65,8 @@ The formal results rest on machine checking by the Lean 4 kernel with pinned Mat
 - **Original hosted Lean verification.** The reproducible hosted record uses the workflow committed at `8703c3e4c4dd8e3c04315186d63cbf7fdb04364d`. The run completed 9,800 Lake jobs, including all 11 project modules, and confirmed that all 21 audited declarations depend only on `[propext, Classical.choice, Quot.sound]`. The source guard and statement fidelity controls passed. [GitHub Actions run #48114402527](https://github.com/DollhouseMCP/arctan-partly-smooth/actions/runs/48114402527)
 - **Original local external kernel replay.** The separate local replay record is archived outside the Git repository. It used `lean4export` (`076e8e57`) and Nanoda (`7aa17cf6`) and checked 115,921 declarations with zero errors. The export SHA-256 was `17cee96a031fb0e0a0b5fcf7b1765126e550723c997245f206ca2cac22211501`.
 
-The imaginary-quadratic extension has a separate [local verification record](validation/candidate4b-lean4.txt).
+- **Candidate 4B (LOCAL).** The axiom audit found exactly `[propext, Classical.choice, Quot.sound]` for all 35 audited declarations. Independent Nanoda replay checked 116,088 declarations with zero errors. The local export SHA-256 was `ae726a7138f67dd73f4cdecb379d6192dbbeb390784b63c4d4bd9a42266fc8d7`. [Verification record](validation/candidate4b-lean4.txt)
+- **Candidate 4B (HOSTED).** GitHub Actions passed the Lean build (9,801 jobs), axiom audit, fidelity controls, and forbidden-source-token guard. Nanoda replay was LOCAL only. [GitHub Actions run #48310238310](https://github.com/DollhouseMCP/arctan-partly-smooth/actions/runs/48310238310)
 
 ## Build & Verification
 

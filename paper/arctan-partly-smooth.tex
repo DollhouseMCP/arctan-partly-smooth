@@ -34,7 +34,8 @@ and bounds for periodic and mixed-radix digit runs.
 The formalization extends to all integers $d\ge1$ for
 $\arctan(q\sqrt d)/\sqrt d$, $\arccos(r)/\sqrt d$, and
 $\arcsin(r)/\sqrt d$ under the square-class and torsion conditions in
-Theorem~\ref{thm:quadratic}. Theorem~1 of~\cite{AiX} is the analytic precedent.
+Theorem~\ref{thm:quadratic}. Theorem~1 of~\cite{AiX} appears to imply
+the normalized imaginary-quadratic denominator bounds.
 \end{abstract}
 \maketitle
 
@@ -50,7 +51,7 @@ and takes the product over its prime elements. The proof of
 $S$ and $\varepsilon > 0$. The Lean definition quantifies over a natural
 cutoff $Q_0$ without a separate lower-bound condition on that cutoff.
 
-For algebraic irrationals, Roth's theorem~\cite{Ro} and Ridout's restricted-denominator theorem and $p$-adic extension~\cite{Ri,RiPadic} give $\mu(\alpha)=2$ and the sharp two-sided $S$-unit bound; for restricted-base approximation exponents and digit-expansion consequences, see Amou--Bugeaud~\cite{AB} and Bugeaud~\cite{B}. Following the weighted-interpolation and determinant-collision breakthroughs of OpenAI~\cite{OAI} for $\pi$ and Liu--Jiang--Zhang~\cite{L} for $\log r$, denominator-sensitive extensions were established for $\pi$ by Yu~\cite{Y1,Y2} (full two-sided Ridout, which also covers $\arctan(\pm 1) = \pm\pi/4$) and Darling~\cite{D} (partly smooth denominators), and for real and $\ell$-adic logarithms by Krisman~\cite{K1,K2,K3} (base-$b$ and denominator Ridout). For rational arctangents $\arctan(a/b)$, Bai~\cite{Bai} gave the upper bound $8.585166$ for $\mu(\arctan(1/2))$. Casper~\cite{Ca} (via a Gaussian-integer moving-centre matrix) and Chudnovsky~\cite[Corollary~4.3]{Ch} give the sharp unrestricted exponent $\mu(\arctan(a/b))=2$ for $a/b\ne 0$, with Lean~4 formalizations. The unrefereed preprint~\cite{AiX} states a related adelic theorem for logarithms over number fields (Theorem~1), with a Gaussian example using the base $(3+4i)/5$ in \S 8. This base has principal logarithm $2i\arctan(1/2)$. The preprint reports no Lean formalization. This work gives an independent Lean~4 formalization of the denominator-form Ridout bound, sharp partly smooth exponents, and explicit digit-expansion and continued-fraction corollaries for $\arctan(1/2)$ and all rational arctangents $u\arctan(q) + v$ ($q \in \Q \setminus \{0,\pm 1\}$).
+For algebraic irrationals, Roth's theorem~\cite{Ro} and Ridout's restricted-denominator theorem and $p$-adic extension~\cite{Ri,RiPadic} give $\mu(\alpha)=2$ and the sharp two-sided $S$-unit bound; for restricted-base approximation exponents and digit-expansion consequences, see Amou--Bugeaud~\cite{AB} and Bugeaud~\cite{B}. Following the weighted-interpolation and determinant-collision breakthroughs of OpenAI~\cite{OAI} for $\pi$ and Liu--Jiang--Zhang~\cite{L} for $\log r$, denominator-sensitive extensions were established for $\pi$ by Yu~\cite{Y1,Y2} (full two-sided Ridout, which also covers $\arctan(\pm 1) = \pm\pi/4$) and Darling~\cite{D} (partly smooth denominators), and for real and $\ell$-adic logarithms by Krisman~\cite{K1,K2,K3} (base-$b$ and denominator Ridout). For rational arctangents $\arctan(a/b)$, Bai~\cite{Bai} gave the upper bound $8.585166$ for $\mu(\arctan(1/2))$. Casper~\cite{Ca} (via a Gaussian-integer moving-centre matrix) and Chudnovsky~\cite[Corollary~4.3]{Ch} give the sharp unrestricted exponent $\mu(\arctan(a/b))=2$ for $a/b\ne 0$, with Lean~4 formalizations. Theorem~1 of the unrefereed preprint~\cite{AiX} (7 December 2026) gives an adelic bound for logarithms over number fields that appears to imply the normalized imaginary-quadratic denominator bounds. Its Gaussian example in \S 8 uses the base $(3+4i)/5$, with principal logarithm $2i\arctan(1/2)$. The preprint reports no Lean formalization. This work gives an independent Lean~4 formalization of the denominator-form Ridout bound, sharp partly smooth exponents, and explicit digit-expansion and continued-fraction corollaries for $\arctan(1/2)$ and all rational arctangents $u\arctan(q) + v$ ($q \in \Q \setminus \{0,\pm 1\}$).
 
 \begin{theorem}[Denominator Ridout and partly smooth bounds for rational arctangents]\label{thm:main}
 Let $q \in \Q \setminus \{0,\pm 1\}$, $u \in \Q \setminus \{0\}$, and $v \in \Q$, and set $x = u\arctan(q) + v$ (for example $x = \arctan(1/2)$).
@@ -75,11 +76,11 @@ Let $x = u\arctan(q) + v$ be as in Theorem~\ref{thm:main}.
 
 \subsection{Normalized imaginary-quadratic angles}
 
-Theorem~1 of the unrefereed preprint~\cite{AiX} is the analytic precedent.
-It treats one logarithm over a number field, with a denominator factor in
-relative projective height. The formalization below extends this repository's
-$d=1$ proof to normalized imaginary-quadratic angles, using the existing
-moving-centre argument with rational approximants.
+Theorem~1 of~\cite{AiX} gives a denominator factor in relative projective
+height for one logarithm over a number field and appears to imply the
+normalized bounds below. Candidate~4B gives an independent, machine-checked
+Lean~4 formalization extending this repository's $d=1$ moving-centre proof
+with rational approximants to all integers $d\ge1$.
 
 \begin{theorem}[Normalized imaginary-quadratic angles]\label{thm:quadratic}
 Let $d\in\N$ with $1\le d$. Each of the following values of $x$ satisfies
@@ -210,8 +211,16 @@ errors. The export SHA-256 digest is
 \texttt{17cee96a031fb0e0a0b5fcf7b1765126e550723c997245f206ca2cac22211501}.
 \end{quote}
 
-The verification record for the extension is
-\nolinkurl{validation/candidate4b-lean4.txt}.
+For Candidate~4B (LOCAL), all 35 audited declarations depend on exactly
+\texttt{[propext, Classical.choice, Quot.sound]}. Independent Nanoda replay
+checked 116,088 declarations with zero errors. The local export SHA-256 was
+\newline\texttt{ae726a7138f67dd73f4cdecb379d6192dbbeb390784b63c4d4bd9a42266fc8d7}.
+
+For Candidate~4B (HOSTED), GitHub Actions run
+\href{https://github.com/DollhouseMCP/arctan-partly-smooth/actions/runs/48310238310}{\#48310238310}
+passed the Lean build (9,801 jobs), axiom audit, fidelity controls, and
+forbidden-source-token guard. Nanoda replay was LOCAL only. Both results
+are recorded in \nolinkurl{validation/candidate4b-lean4.txt}.
 
 \section{Proof outline}
 
