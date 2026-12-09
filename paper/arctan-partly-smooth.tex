@@ -5,19 +5,23 @@
 \usepackage[hidelinks]{hyperref}
 \setlength{\emergencystretch}{2em}
 \newtheorem{theorem}{Theorem}
-\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{corollary}{Corollary}
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\Q}{\mathbb{Q}}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\C}{\mathbb{C}}
 \title[Denominator Ridout for rational arctangents]{Denominator Ridout and partly smooth Diophantine approximation for rational arctangents}
-\author[Mick Darling]{Mick Darling\\\NoCaseChange{Dollhouse Research}}
-\hypersetup{pdfauthor={Mick Darling}}
-\date{8 December 2026 \quad \textbf{PRIVATE / ON HOLD}}
+\author{Mick Darling}
+\thanks{Dollhouse Research.}
+\hypersetup{
+ pdfauthor={Mick Darling},
+ pdftitle={Denominator Ridout and partly smooth Diophantine approximation for rational arctangents}
+}
+\date{8 December 2026}
 \begin{document}
 \begin{abstract}
-We present an independent Lean~4 formalization of the denominator half of Ridout's theorem, and equivalently sharp partly smooth denominator lower bounds, for rational arctangents $x = u\arctan(q) + v$ with $q \in \Q \setminus \{0,\pm 1\}$, $u \in \Q \setminus \{0\}$, and $v \in \Q$, beginning with the flagship case $\arctan(1/2)$ (note that $\arctan(\pm 1) = \pm\pi/4$ is covered by Yu's Ridout theorem for $\pi$). Unrestricted $\mu(\arctan(q)) = 2$ was established by Casper (October~7, 2026) and Chudnovsky (\texttt{arXiv:2610.28079}), improving upon Bai's bound $\mu(\arctan(1/2)) \le 8.585166$ (\texttt{arXiv:2608.19782}), and the recent unrefereed, non-formalized preprint \texttt{aiXiv:2612.02568} (7~December 2026, Theorem~1 and~\S 8, including the base $(3+4i)/5$) states an adelic bound over $\Q(i)$ implying the denominator-form Ridout bound for $\arctan(1/2)$. Here we present an independent Lean~4 formalization of the denominator-sensitive fixed-prime saving: for every finite prime set $S$ and every $\varepsilon > 0$, all sufficiently large integers $Q$ and all $p \in \Z$ satisfy $|x - p/Q| > s_S(Q)\,Q^{-(2+\varepsilon)}$. In particular, for every integer base $b \ge 2$ and every $\nu > 1$, all sufficiently large $n$ and all $p \in \Z$ satisfy $|x - p/b^n| > b^{-\nu n}$ (establishing the upper bound $\mu_b(x) \le 1$, which combines with the elementary floor-approximation lower bound to give $\mu_b(x) = 1$, i.e., $v_b(x) = 0$, and with Dirichlet's theorem to give sharp partly smooth exponent $1+\delta$ for all $0 \le \delta \le 1$). Further consequences include fixed-prime convergent content $s_S(q_k) = q_k^{o(1)}$ and $v_\ell(q_k) = o(\log q_k)$, a uniform growing-period digit-block bound $L < 2k + \varepsilon(n+k)$ ruling out linear-length cubes and $(2+\eta)$-powers, and unbounded mixed-radix run bounds. As in Krisman's denominator Ridout theorem for real and $\ell$-adic logarithms, the moving-centre matrix retains full rank at $p = 0$, posing an analogous structural obstruction to the numerator half of Ridout's theorem. The proof was formally verified in Lean~4 against Mathlib with the vendored complex moving-centre interpolation library unchanged.
+We present an independent Lean~4 formalization of the denominator half of Ridout's theorem for $x = u\arctan(q) + v$ with $q \in \Q \setminus \{0,\pm 1\}$, $u \in \Q \setminus \{0\}$, and $v \in \Q$, including the flagship case $\arctan(1/2)$. Yu's Ridout theorem for $\pi$ covers $\arctan(\pm 1) = \pm\pi/4$. Casper and Chudnovsky established the unrestricted exponent $\mu(\arctan(q)) = 2$ for nonzero rational $q$, improving on Bai's upper bound for $\arctan(1/2)$. For every finite prime set $S$ and $\varepsilon > 0$, all sufficiently large integers $Q$ and all $p \in \Z$ satisfy $|x - p/Q| > s_S(Q)\,Q^{-(2+\varepsilon)}$. The equivalent partly smooth bound has sharp exponent $1+\delta$ for $0 \le \delta \le 1$ when $S$ is nonempty, and on each fixed-base family. For $b \ge 2$ and $\nu > 1$, all sufficiently large $n$ and all $p \in \Z$ satisfy $|x - p/b^n| > b^{-\nu n}$. Together with floor approximation this gives $\mu_b(x) = 1$, so $v_b(x) := \mu_b(x) - 1 = 0$. Further machine-checked consequences include fixed-prime convergent content $s_S(q_k) = q_k^{o(1)}$ and $v_\ell(q_k) = o(\log q_k)$, a uniform growing-period digit-block bound $L < 2k + \varepsilon(n+k)$, and unbounded mixed-radix run bounds. Ruling out linear-length cubes and $(2+\eta)$-powers for fixed $\eta > 0$ is an immediate prose corollary of Corollary~\ref{cor:all}(3). A separate prose observation concerns the numerator half of Ridout's theorem. As in Krisman's theorem for real and $\ell$-adic logarithms, the moving-centre matrix retains full rank at $p = 0$, posing an analogous structural obstruction. The formal proofs use Mathlib and the unmodified vendored complex moving-centre interpolation library.
 \end{abstract}
 \maketitle
 
@@ -27,7 +31,13 @@ For a finite set $S$ of primes and an integer $q \ge 1$, write
 \[
  s_S(q) = \prod_{\ell \in S} \ell^{v_\ell(q)}, \qquad c_S(q) = \frac{q}{s_S(q)}.
 \]
-For algebraic irrationals, Roth's theorem~\cite{Ro} and Ridout's $p$-adic extension~\cite{Ri} establish $\mu(\alpha)=2$ and the sharp two-sided $S$-unit bound; for restricted-base approximation exponents and digit-expansion consequences, see Amou--Bugeaud~\cite{AB} and Bugeaud~\cite{B}. Following the weighted-interpolation and determinant-collision breakthroughs of OpenAI~\cite{OAI} for $\pi$ and Liu--Jiang--Zhang~\cite{L} for $\log r$, denominator-sensitive extensions were established for $\pi$ by Yu~\cite{Y1,Y2} (full two-sided Ridout, which also covers $\arctan(\pm 1) = \pm\pi/4$) and Darling~\cite{D} (partly smooth denominators), and for real and $\ell$-adic logarithms by Krisman~\cite{K1,K2,K3} (base-$b$ and denominator Ridout). For rational arctangents $\arctan(a/b)$, the best classical irrationality measure $\mu(\arctan(1/2)) \le 8.585166$ was due to Bai~\cite{Bai}, and the sharp unrestricted exponent $\mu(\arctan(a/b))=2$ was established by Casper~\cite{Ca} (via a Gaussian-integer moving-centre matrix, Lean~4 verified) and Chudnovsky~\cite{Ch}. Furthermore, the unrefereed, non-formalized preprint~\cite{AiX} (7~December 2026, Theorem~1 and~\S 8, with the explicit base $(3+4i)/5$) states an adelic Ridout-type bound over $\Q(i)$ that implies the denominator-form Ridout bound for $\arctan(1/2)$. The contribution of the present work is an independent, self-contained Lean~4 formalization of the denominator-form Ridout bound, sharp partly smooth exponents, and explicit digit-expansion and continued-fraction corollaries for $\arctan(1/2)$ and all rational arctangents $u\arctan(q) + v$ ($q \in \Q \setminus \{0,\pm 1\}$).
+Lean's \texttt{smoothPart S q} accepts any finite set of natural numbers
+and takes the product over its prime elements. The proof of
+\nolinkurl{DenominatorRidoutBound} gives a cutoff $Q_0 \ge 2$ for each
+$S$ and $\varepsilon > 0$. The Lean definition quantifies over a natural
+cutoff $Q_0$ without a separate lower-bound condition on that cutoff.
+
+For algebraic irrationals, Roth's theorem~\cite{Ro} and Ridout's restricted-denominator theorem and $p$-adic extension~\cite{Ri,RiPadic} give $\mu(\alpha)=2$ and the sharp two-sided $S$-unit bound; for restricted-base approximation exponents and digit-expansion consequences, see Amou--Bugeaud~\cite{AB} and Bugeaud~\cite{B}. Following the weighted-interpolation and determinant-collision breakthroughs of OpenAI~\cite{OAI} for $\pi$ and Liu--Jiang--Zhang~\cite{L} for $\log r$, denominator-sensitive extensions were established for $\pi$ by Yu~\cite{Y1,Y2} (full two-sided Ridout, which also covers $\arctan(\pm 1) = \pm\pi/4$) and Darling~\cite{D} (partly smooth denominators), and for real and $\ell$-adic logarithms by Krisman~\cite{K1,K2,K3} (base-$b$ and denominator Ridout). For rational arctangents $\arctan(a/b)$, Bai~\cite{Bai} gave the upper bound $8.585166$ for $\mu(\arctan(1/2))$. Casper~\cite{Ca} (via a Gaussian-integer moving-centre matrix) and Chudnovsky~\cite[Corollary~4.3]{Ch} give the sharp unrestricted exponent $\mu(\arctan(a/b))=2$ for $a/b\ne 0$, with Lean~4 formalizations. The unrefereed preprint~\cite{AiX} states a related adelic theorem for logarithms over number fields (Theorem~1), with a Gaussian example using the base $(3+4i)/5$ in \S 8. This base has principal logarithm $2i\arctan(1/2)$. The preprint reports no Lean formalization. This work gives an independent Lean~4 formalization of the denominator-form Ridout bound, sharp partly smooth exponents, and explicit digit-expansion and continued-fraction corollaries for $\arctan(1/2)$ and all rational arctangents $u\arctan(q) + v$ ($q \in \Q \setminus \{0,\pm 1\}$).
 
 \begin{theorem}[Denominator Ridout and partly smooth bounds for rational arctangents]\label{thm:main}
 Let $q \in \Q \setminus \{0,\pm 1\}$, $u \in \Q \setminus \{0\}$, and $v \in \Q$, and set $x = u\arctan(q) + v$ (for example $x = \arctan(1/2)$).
@@ -43,7 +53,7 @@ Let $q \in \Q \setminus \{0,\pm 1\}$, $u \in \Q \setminus \{0\}$, and $v \in \Q$
 \begin{corollary}\label{cor:all}
 Let $x = u\arctan(q) + v$ be as in Theorem~\ref{thm:main}.
 \begin{enumerate}
- \item \emph{(Restricted and unrestricted exponents.)} $\mu_b(x) = 1$ (equivalently $v_b(x)=0$) for every integer base $b \ge 2$, and $\mu(x) = 2$ (recovering~\cite{Ca,Ch}).
+ \item \emph{(Restricted and unrestricted exponents.)} $\mu_b(x) = 1$ (equivalently $v_b(x)=0$) for every integer base $b \ge 2$, and $\mu(x) = 2$ (recovering~\cite{Ca,Ch}). Here $\mu_b(x)$ is Lean's \texttt{baseExponent b x}, and $v_b(x) := \mu_b(x) - 1$ is paper notation derived from it.
  \item \emph{(Convergent smooth content.)} If $p_k/q_k$ are the simple continued-fraction convergents of $x$, then for every finite prime set $S$ and every prime $\ell$, $s_S(q_k) = q_k^{o(1)}$ and $v_\ell(q_k) = o(\log q_k)$.
  \item \emph{(Uniform growing-period digit blocks.)} For every integer base $b \ge 2$ and every $\varepsilon > 0$, there exists $N = N(x,b,\varepsilon)$ such that whenever $k \ge 1$ and $n + k \ge N$, every $k$-periodic block of base-$b$ digits of $x$ starting at position $n$ has length $L < 2k + \varepsilon(n+k)$ uniformly in $k$.
  \item \emph{(Unbounded mixed-radix runs.)} For any sequence of integer radices $b_i \ge 2$ with $Q_n = \prod_{i=0}^{n-1} b_i$ satisfying $\log c_S(Q_n) = o(\log Q_n)$, any run of $0$ digits or top digits $b_i-1$ of length $L$ after position $n$ satisfies $\log(Q_{n+L}/Q_n) = o(\log Q_n)$.
@@ -52,38 +62,55 @@ Let $x = u\arctan(q) + v$ be as in Theorem~\ref{thm:main}.
 
 \subsection{Methodology, Tooling, and Verification}
 
-We used a portable ensemble of modular DollhouseMCP capabilities for
-formalization and audit. The review used
+Mick Darling set the research scope and theorem targets. Dollhouse
+multi-agent orchestration coordinated OpenAI Codex, Anthropic Claude, and
+Google Antigravity for parallel proof engineering, independent cross-family
+review, and verification auditing. A referee from a different model family
+audited the theorem statements, proof sources, and continuous integration
+records.
+
+Dollhouse expert ensembles bundled portable, modular personas and skills
+through DollhouseMCP. For the Diophantine arguments, the ensemble used
 \nolinkurl{diophantine-transcendence-referee} and
-\nolinkurl{diophantine-restricted-base-audit} for the Diophantine arguments,
+\nolinkurl{diophantine-restricted-base-audit}. Lean review used
 \nolinkurl{lean4-formalization-auditor} and
-\nolinkurl{lean4-statement-and-axiom-audit} for the Lean development, and
-\nolinkurl{research-claims-fact-checker} for research claims.
+\nolinkurl{lean4-statement-and-axiom-audit}. The ensemble used
+\nolinkurl{research-claims-fact-checker} to check research claims.
+Before release, the adversarial Paper-to-Lean alignment ensemble
+\nolinkurl{lean4-paper-alignment-redteam} audited the manuscript against
+the literal Lean~4 declarations.
 
-The iterative author, coordinator, and independent referee workflow
-spanned model families and platforms through OpenAI Codex, Anthropic
-Claude, and Google Antigravity. Mick Darling set the research scope and
-mathematical targets. Jarvis coordinated implementation and verification,
-and an independent referee from a different model family audited the
-proof sources, theorem statements, and continuous integration records.
+For sharpness in Theorem~\ref{thm:main}(2), \nolinkurl{Corollaries.lean}
+proves \nolinkurl{fixedBaseExponent_eq} and \nolinkurl{finitePrimeExponent_eq}.
+For the exact exponents in Corollary~\ref{cor:all}(1), it proves
+\nolinkurl{baseExponent_eq_one} and \nolinkurl{irrationalityExponent_eq_two}.
 
-Mathematical correctness is independent of language models, agents, and
-orchestration. The Lean~4 kernel checks the formal theorems against pinned,
-unmodified upstream dependencies, including Mathlib and the vendored
-complex moving-centre interpolation library. The permitted axioms are
+All four apply to any real $x$ satisfying \texttt{FinitePrimeLowerBound x}
+under their respective base, prime-set, and $\delta$ hypotheses.
+For every $x = u\arctan(q) + v$ in Theorem~\ref{thm:main},
+\nolinkurl{theorem1_arctan_partlySmooth} establishes that common hypothesis.
+For $\arctan(1/2)$, \nolinkurl{Final.lean} instantiates all four as
+standalone declarations, and \nolinkurl{Axioms.lean} audits them.
+
+The formal results rest on machine checking by the Lean~4 kernel with
+pinned Mathlib and the unmodified \nolinkurl{vendor/rational_log}
+snapshot~\cite{RL}, which extends OpenAI's OAI017 interpolation
+library~\cite{OAI}. The audited declarations depend only on
 \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+AI suggestions and reviews have no evidentiary role in establishing the
+theorems.
 
-GitHub Actions hosted CI run
+The reproducible hosted verification record is GitHub Actions CI run
 \href{https://github.com/DollhouseMCP/arctan-partly-smooth/actions/runs/48114402527}{\#48114402527}
-verified the Lean development at commit
-\texttt{8703c3e4c4dd8e3c04315186d63cbf7fdb04364d}.
+using the workflow committed at \texttt{8703c3e4}.
 The Lake build completed 9,800 jobs, including all 11 project modules.
 All 21 audited public declarations depend on exactly the three standard
 axioms above. The project source checks found zero \texttt{sorry},
 \texttt{admit}, or custom axioms, and the statement fidelity controls
 in \texttt{Controls.lean} passed.
 
-In a separate local run, \texttt{lean4export} (\texttt{076e8e57}) exported
+The separate local replay record is archived outside the Git repository.
+In that run, \texttt{lean4export} (\texttt{076e8e57}) exported
 the 21 audited declarations and their dependencies for independent kernel
 replay. Nanoda (\texttt{7aa17cf6}) checked 115,921 declarations with zero
 errors. The export SHA-256 digest is
@@ -114,23 +141,24 @@ Meanwhile, the analytic upper bound~\cite{L,OAI} applies verbatim to the complex
 
 Finite-prime inflation via a common-scale covering lemma upgrades fixed-base bounds across all bases $b \ge 2$ to arbitrary finite prime sets $S$ and $0 \le \delta \le 1$. Partitioning $[0,1]$ into $M > 2/\varepsilon$ subintervals of width $< \varepsilon/2$ upgrades finite-prime partly smooth bounds to the uniform denominator Ridout inequality $|x - p/Q| > s_S(Q) Q^{-(2+\varepsilon)}$. Rational affine transfer and Corollaries~(1)--(4) then follow elementarily.
 
-\clearpage
 \begin{thebibliography}{99}
-\bibitem{AiX} Adelic Ridout-type bound for logarithms over $\Q(i)$ (Theorem~1 and~\S 8, base $(3+4i)/5$), unrefereed preprint \texttt{aiXiv:2612.02568}, 7 December 2026.
+\bibitem{AiX} GPT-6.2 Astra (OpenAI), \emph{Adelic approximation of logarithms with coefficients in a number field}, unrefereed preprint, \href{https://aixiv.online/abs/2612.02568}{aiXiv:2612.02568}, 7 December 2026.
 \bibitem{AB} M.~Amou and Y.~Bugeaud, \emph{Exponents of Diophantine approximation and expansions in integer bases}, J.~Lond.\ Math.\ Soc.\ (2) \textbf{81} (2010), 297--316.
 \bibitem{B} Y.~Bugeaud, \emph{Distribution Modulo One and Diophantine Approximation}, Cambridge Tracts in Mathematics \textbf{193}, Cambridge University Press, 2012.
-\bibitem{Bai} Y.~Bai, \emph{Irrationality measures of rational arctangents}, arXiv:2608.19782, 2026.
+\bibitem{Bai} Y.~Bai, \emph{The irrationality measure of $\arctan(1/2)$ is at most $8.585166$}, \href{https://arxiv.org/abs/2608.19782}{arXiv:2608.19782}, 2026.
 \bibitem{Ca} R.~M.~Casper, \emph{The irrationality exponent of nonzero rational arctangents is~$2$}, preprint and Lean~4 formalization (\texttt{Mattie/math}, \texttt{Arctangent/Main.lean}), 7 October 2026.
-\bibitem{Ch} G.~Chudnovsky, \emph{Irrationality exponents of logarithms and arctangents}, arXiv:2610.28079, 2026.
+\bibitem{Ch} G.~V.~Chudnovsky, \emph{Irrationality exponents of logarithmic numbers: Values, quotients, and graded approximation}, \href{https://arxiv.org/abs/2610.28079}{arXiv:2610.28079}, 2026.
 \bibitem{D} M.~Darling, \emph{Same-Base Diophantine Approximation of $\pi$ Verified in Lean~4}, revised 5 December 2026, \texttt{DollhouseMCP/pi-same-base}.
 \bibitem{K1} S.~Krisman, \emph{The base-$b$ irrationality exponent of the logarithm of a rational number is one}, Hexagon preprint 2612.00426v1, 4 December 2026.
 \bibitem{K2} S.~Krisman, \emph{Ridout's theorem for logarithms of rational numbers: the denominator form}, Hexagon preprint 2612.00577v1, December 2026.
-\bibitem{K3} S.~Krisman, \emph{Ridout's theorem for $\ell$-adic logarithms of rational numbers}, Hexagon preprint 2612.00611v1, December 2026.
+\bibitem{K3} S.~Krisman, \emph{The $\ell$-adic irrationality exponent of $\ell$-adic logarithms of rational numbers is two}, Hexagon preprint 2612.00611v1, December 2026.
 \bibitem{L} Liu, Jiang, and Zhang, \emph{Irrationality exponents of logarithms of positive rational numbers}, arXiv:2610.10192v3, 2026.
 \bibitem{OAI} OpenAI, \emph{Formalization of the irrationality exponent of $\pi$ in Lean~4} (\texttt{openai/math}), 2026.
 \bibitem{Ri} D.~Ridout, \emph{Rational approximations to algebraic numbers}, Mathematika \textbf{4} (1957), 125--131.
+\bibitem{RiPadic} D.~Ridout, \emph{The $p$-adic generalization of the Thue--Siegel--Roth theorem}, Mathematika \textbf{5} (1958), 40--48.
+\bibitem{RL} Zhuying (curator), \emph{Rational logarithms: AI-generated proofs and Lean formalization}, \href{https://github.com/r52367950-max/rational-log-irrationality/tree/f8f03e21a68eada5e94390d1ea0692dba9a83b2b/lean-oai017/portable_project}{portable Lean delivery at \texttt{f8f03e21}}.
 \bibitem{Ro} K.~F.~Roth, \emph{Rational approximations to algebraic numbers}, Mathematika \textbf{2} (1955), 1--20.
-\bibitem{Y1} Y.~Yu, \emph{The base-$b$ irrationality exponent of $\pi$ is one}, Hexagon preprint 2612.00356, December 2026.
-\bibitem{Y2} Y.~Yu, \emph{Ridout's theorem for $\pi$}, Hexagon preprint 2612.00506v1, December 2026.
+\bibitem{Y1} Y.-K.~Yu, \emph{The base-$b$ irrationality exponent of $\pi$ is one}, \href{https://hexagonmath.org/2612.00356v3}{Hexagon preprint 2612.00356v3}, December 2026.
+\bibitem{Y2} Y.-K.~Yu, \emph{Ridout's theorem for $\pi$}, \href{https://hexagonmath.org/2612.00506v1}{Hexagon preprint 2612.00506v1}, December 2026.
 \end{thebibliography}
 \end{document}
