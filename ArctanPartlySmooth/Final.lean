@@ -1,6 +1,5 @@
 import ArctanPartlySmooth.Statements
-import ArctanPartlySmooth.Assembly
-import ArctanPartlySmooth.FinitePrimes
+import ArctanPartlySmooth.QuadraticAngles
 import ArctanPartlySmooth.Corollaries
 
 /-!
@@ -25,45 +24,6 @@ Assembles:
 set_option autoImplicit false
 
 namespace ArctanPartlySmooth
-
-/-- Fixed-base partly smooth lower bound for `Real.arctan (q : ℝ)` (`q : ℚ`, `q ≠ 0`, `|q| ≠ 1`),
-using Gaussian integers `ℤ[i]` (`Zsqrtd (-1)`). -/
-theorem fixedBase_arctan (q : ℚ) (hq0 : q ≠ 0) (hq1 : |q| ≠ 1) {b : ℕ} (hb : 2 ≤ b) :
-    FixedBaseLowerBound (Real.arctan (q : ℝ)) b := by
-  let a : ℤ := q.num
-  let m : ℕ := q.den
-  have hm : 0 < m := q.pos
-  have hmZ : (m : ℤ) ≠ 0 := by exact_mod_cast hm.ne'
-  have ha : a ≠ 0 := Rat.num_ne_zero.mpr hq0
-  have hne : |a| ≠ |(m : ℤ)| := by
-    intro heq
-    apply hq1
-    have h1 : |a| = (m : ℤ) := by rwa [abs_of_pos (by exact_mod_cast hm : (0 : ℤ) < m)] at heq
-    have hq_abs : |q| = |(a : ℚ)| / (m : ℚ) := by
-      have hdef : q = (a : ℚ) / (m : ℚ) := (Rat.num_div_den q).symm
-      rw [hdef, abs_div, abs_of_pos (by exact_mod_cast hm : (0 : ℚ) < m)]
-    have h1Q : |(a : ℚ)| = (m : ℚ) := by exact_mod_cast h1
-    rw [hq_abs, h1Q, div_self (by exact_mod_cast hm.ne')]
-  let A : Zsqrtd (-(1 : ℤ)) := ⟨(m : ℤ), a⟩
-  let B : Zsqrtd (-(1 : ℤ)) := ⟨(m : ℤ), -a⟩
-  have hAne : A ≠ 0 := by
-    intro h0
-    have hre : (m : ℤ) = 0 := congrArg Zsqrtd.re h0
-    exact hmZ hre
-  have hBne : B ≠ 0 := by
-    intro h0
-    have hre : (m : ℤ) = 0 := congrArg Zsqrtd.re h0
-    exact hmZ hre
-  have hqR : (q : ℝ) = (a : ℝ) * Real.sqrt (1 : ℕ) / (m : ℝ) := by
-    simp [a, m, Rat.cast_def]
-  have hexp : Complex.exp (zsqrtdToComplex 1 (zsqrtdScale 1) * (Real.arctan (q : ℝ) : ℂ)) =
-      zsqrtdToComplex 1 A / zsqrtdToComplex 1 B := by
-    rw [zsqrtdToComplex_scale, Nat.cast_one, Real.sqrt_one, Complex.ofReal_one, mul_one, hqR]
-    have h := exp_two_mul_I_arctan (d := 1) le_rfl a hm
-    simpa [mul_comm, mul_left_comm, mul_assoc] using h
-  have hrou : ∀ N : ℕ, 0 < N → (zsqrtdToComplex 1 A / zsqrtdToComplex 1 B) ^ N ≠ 1 :=
-    gaussian_unit_not_root_of_unity ha hmZ hne
-  exact fixedBase_moving_centre (d := 1) le_rfl hAne hBne hexp hrou hb
 
 /-- Finite-prime partly smooth lower bound for `Real.arctan (q : ℝ)` (`q ≠ 0`, `|q| ≠ 1`). -/
 theorem finitePrime_arctan (q : ℚ) (hq0 : q ≠ 0) (hq1 : |q| ≠ 1) :

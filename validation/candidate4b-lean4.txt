@@ -1,0 +1,39 @@
+Candidate 4B Lean 4 verification (LOCAL and HOSTED)
+UTC date: 2026-12-09
+Verified source commit: 1e770a303d116f29242a48e9bd4061c6b9fdfed6
+Lean toolchain: leanprover/lean4:v4.34.1
+Mathlib: d13f23b723b8a846827a245b89c10fc7d3f11612
+
+Local CI checks (taskpolicy -b)
+lake exe cache get: passed
+lake build: Build completed successfully (9802 jobs).
+lake build ArctanPartlySmooth.Final: Build completed successfully (9801 jobs).
+lake env lean Axioms.lean: 35 audited declarations with exactly [propext, Classical.choice, Quot.sound]
+lake env lean Controls.lean: passed
+CI forbidden-source-token check: passed
+git diff origin/main -- vendor/: empty
+
+Local independent kernel replay (taskpolicy -b)
+lean4export: 076e8e57707e813375e8f9da8bf989799ace9680 (built with leanprover/lean4:v4.34.1)
+Nanoda: 7aa17cf6d5aca6a298db935f5a317076db2d1e25
+Permitted axioms: [propext, Classical.choice, Quot.sound]
+The export roots are the #print axioms declarations in Axioms.lean.
+The exporter loaded ArctanPartlySmooth.Final from the successful target build,
+using a snapshot of those project objects and the verified pinned dependency cache.
+Nanoda used two threads, Nat and String extensions, and hard errors on unpermitted axioms.
+Local export SHA-256: ae726a7138f67dd73f4cdecb379d6192dbbeb390784b63c4d4bd9a42266fc8d7
+Nanoda checked 116088 declarations with no errors.
+
+Paper
+Tectonic completed without warnings. All five pages were rendered and inspected.
+
+Hosted GitHub Actions verification (HOSTED)
+Workflow run: https://github.com/DollhouseMCP/arctan-partly-smooth/actions/runs/48310238310
+Job ID: 148325154815 (29m40s, success)
+Test-merge commit: 50553bf (Merge 4c3d45d6de83b68bfaf31a9ecfeb6db8562f9d77 into ca538a557bfa01eb90db45198b063d0bf85ff34f)
+lake build ArctanPartlySmooth.Final: passed (9,801 jobs)
+Axioms.lean: 35 audited declarations with exactly [propext, Classical.choice, Quot.sound]
+Controls.lean (fidelity controls): passed
+Forbidden-source-token guard: passed
+The hosted workflow checks the Lean build, axioms, fidelity controls, and forbidden tokens. It has no Nanoda step.
+Independent Nanoda replay is strictly LOCAL (116,088 declarations, 0 errors, export SHA-256 ae726a7138f67dd73f4cdecb379d6192dbbeb390784b63c4d4bd9a42266fc8d7).

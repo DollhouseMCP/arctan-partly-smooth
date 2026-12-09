@@ -11,17 +11,31 @@
 \newcommand{\Q}{\mathbb{Q}}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\C}{\mathbb{C}}
-\title[Denominator Ridout for rational arctangents]{Denominator Ridout and partly smooth Diophantine approximation for rational arctangents}
+\title[Denominator Ridout for imaginary-quadratic angles]{Denominator Ridout and partly smooth approximation for imaginary-quadratic angles}
 \author{Mick Darling}
 \thanks{Dollhouse Research.}
 \hypersetup{
  pdfauthor={Mick Darling},
- pdftitle={Denominator Ridout and partly smooth Diophantine approximation for rational arctangents}
+ pdftitle={Denominator Ridout and partly smooth approximation for imaginary-quadratic angles}
 }
-\date{8 December 2026}
+\date{9 December 2026}
 \begin{document}
 \begin{abstract}
-We present an independent Lean~4 formalization of the denominator half of Ridout's theorem for $x = u\arctan(q) + v$ with $q \in \Q \setminus \{0,\pm 1\}$, $u \in \Q \setminus \{0\}$, and $v \in \Q$, including the flagship case $\arctan(1/2)$. Yu's Ridout theorem for $\pi$ covers $\arctan(\pm 1) = \pm\pi/4$. Casper and Chudnovsky established the unrestricted exponent $\mu(\arctan(q)) = 2$ for nonzero rational $q$, improving on Bai's upper bound for $\arctan(1/2)$. For every finite prime set $S$ and $\varepsilon > 0$, all sufficiently large integers $Q$ and all $p \in \Z$ satisfy $|x - p/Q| > s_S(Q)\,Q^{-(2+\varepsilon)}$. The equivalent partly smooth bound has sharp exponent $1+\delta$ for $0 \le \delta \le 1$ when $S$ is nonempty, and on each fixed-base family. For $b \ge 2$ and $\nu > 1$, all sufficiently large $n$ and all $p \in \Z$ satisfy $|x - p/b^n| > b^{-\nu n}$. Together with floor approximation this gives $\mu_b(x) = 1$, so $v_b(x) := \mu_b(x) - 1 = 0$. Further machine-checked consequences include fixed-prime convergent content $s_S(q_k) = q_k^{o(1)}$ and $v_\ell(q_k) = o(\log q_k)$, a uniform growing-period digit-block bound $L < 2k + \varepsilon(n+k)$, and unbounded mixed-radix run bounds. Ruling out linear-length cubes and $(2+\eta)$-powers for fixed $\eta > 0$ is an immediate prose corollary of Corollary~\ref{cor:all}(3). A separate prose observation concerns the numerator half of Ridout's theorem. As in Krisman's theorem for real and $\ell$-adic logarithms, the moving-centre matrix retains full rank at $p = 0$, posing an analogous structural obstruction. The formal proofs use Mathlib and the unmodified vendored complex moving-centre interpolation library.
+We give a Lean~4 formalization of denominator Ridout and sharp partly
+smooth approximation for rational arctangents. For
+$x=u\arctan(q)+v$ with $q\in\Q\setminus\{0,\pm1\}$,
+$u\in\Q\setminus\{0\}$, and $v\in\Q$, the proof gives
+$|x-p/Q|>s_S(Q)Q^{-(2+\varepsilon)}$ for every finite prime set $S$,
+$\varepsilon>0$, all sufficiently large $Q$, and all $p\in\Z$.
+The partly smooth exponent is $1+\delta$ for $0\le\delta\le1$
+when $S$ is nonempty and on each fixed-base family. The formalization
+also gives $\mu_b(x)=1$, continued-fraction denominator estimates,
+and bounds for periodic and mixed-radix digit runs.
+The formalization extends to all integers $d\ge1$ for
+$\arctan(q\sqrt d)/\sqrt d$, $\arccos(r)/\sqrt d$, and
+$\arcsin(r)/\sqrt d$ under the square-class and torsion conditions in
+Theorem~\ref{thm:quadratic}. Theorem~1 of~\cite{AiX} appears to imply
+the normalized imaginary-quadratic denominator bounds.
 \end{abstract}
 \maketitle
 
@@ -37,16 +51,16 @@ and takes the product over its prime elements. The proof of
 $S$ and $\varepsilon > 0$. The Lean definition quantifies over a natural
 cutoff $Q_0$ without a separate lower-bound condition on that cutoff.
 
-For algebraic irrationals, Roth's theorem~\cite{Ro} and Ridout's restricted-denominator theorem and $p$-adic extension~\cite{Ri,RiPadic} give $\mu(\alpha)=2$ and the sharp two-sided $S$-unit bound; for restricted-base approximation exponents and digit-expansion consequences, see Amou--Bugeaud~\cite{AB} and Bugeaud~\cite{B}. Following the weighted-interpolation and determinant-collision breakthroughs of OpenAI~\cite{OAI} for $\pi$ and Liu--Jiang--Zhang~\cite{L} for $\log r$, denominator-sensitive extensions were established for $\pi$ by Yu~\cite{Y1,Y2} (full two-sided Ridout, which also covers $\arctan(\pm 1) = \pm\pi/4$) and Darling~\cite{D} (partly smooth denominators), and for real and $\ell$-adic logarithms by Krisman~\cite{K1,K2,K3} (base-$b$ and denominator Ridout). For rational arctangents $\arctan(a/b)$, Bai~\cite{Bai} gave the upper bound $8.585166$ for $\mu(\arctan(1/2))$. Casper~\cite{Ca} (via a Gaussian-integer moving-centre matrix) and Chudnovsky~\cite[Corollary~4.3]{Ch} give the sharp unrestricted exponent $\mu(\arctan(a/b))=2$ for $a/b\ne 0$, with Lean~4 formalizations. The unrefereed preprint~\cite{AiX} states a related adelic theorem for logarithms over number fields (Theorem~1), with a Gaussian example using the base $(3+4i)/5$ in \S 8. This base has principal logarithm $2i\arctan(1/2)$. The preprint reports no Lean formalization. This work gives an independent Lean~4 formalization of the denominator-form Ridout bound, sharp partly smooth exponents, and explicit digit-expansion and continued-fraction corollaries for $\arctan(1/2)$ and all rational arctangents $u\arctan(q) + v$ ($q \in \Q \setminus \{0,\pm 1\}$).
+For algebraic irrationals, Roth's theorem~\cite{Ro} and Ridout's restricted-denominator theorem and $p$-adic extension~\cite{Ri,RiPadic} give $\mu(\alpha)=2$ and the sharp two-sided $S$-unit bound; for restricted-base approximation exponents and digit-expansion consequences, see Amou--Bugeaud~\cite{AB} and Bugeaud~\cite{B}. Following the weighted-interpolation and determinant-collision breakthroughs of OpenAI~\cite{OAI} for $\pi$ and Liu--Jiang--Zhang~\cite{L} for $\log r$, denominator-sensitive extensions were established for $\pi$ by Yu~\cite{Y1,Y2} (full two-sided Ridout, which also covers $\arctan(\pm 1) = \pm\pi/4$) and Darling~\cite{D} (partly smooth denominators), and for real and $\ell$-adic logarithms by Krisman~\cite{K1,K2,K3} (base-$b$ and denominator Ridout). For rational arctangents $\arctan(a/b)$, Bai~\cite{Bai} gave the upper bound $8.585166$ for $\mu(\arctan(1/2))$. Casper~\cite{Ca} (via a Gaussian-integer moving-centre matrix) and Chudnovsky~\cite[Corollary~4.3]{Ch} give the sharp unrestricted exponent $\mu(\arctan(a/b))=2$ for $a/b\ne 0$, with Lean~4 formalizations. Theorem~1 of the unrefereed preprint~\cite{AiX} (7 December 2026) gives an adelic bound for logarithms over number fields that appears to imply the normalized imaginary-quadratic denominator bounds. Its Gaussian example in \S 8 uses the base $(3+4i)/5$, with principal logarithm $2i\arctan(1/2)$. The preprint reports no Lean formalization. This work gives an independent Lean~4 formalization of the denominator-form Ridout bound, sharp partly smooth exponents, and explicit digit-expansion and continued-fraction corollaries for $\arctan(1/2)$ and all rational arctangents $u\arctan(q) + v$ ($q \in \Q \setminus \{0,\pm 1\}$).
 
 \begin{theorem}[Denominator Ridout and partly smooth bounds for rational arctangents]\label{thm:main}
 Let $q \in \Q \setminus \{0,\pm 1\}$, $u \in \Q \setminus \{0\}$, and $v \in \Q$, and set $x = u\arctan(q) + v$ (for example $x = \arctan(1/2)$).
 \begin{enumerate}
- \item \emph{(Uniform denominator Ridout.)} For every finite set $S$ of primes and every $\varepsilon > 0$, all sufficiently large integers $Q$ and all $p \in \Z$ (including unreduced fractions) satisfy
+ \item \emph{(Uniform denominator Ridout.)} For every finite set $S$ of natural numbers and every $\varepsilon > 0$, all sufficiently large $Q \in \N$ and all $p \in \Z$ (including unreduced fractions) satisfy
  \[
   \left|x - \frac{p}{Q}\right| > \frac{s_S(Q)}{Q^{2+\varepsilon}}.
  \]
- \item \emph{(Sharp partly smooth threshold.)} Equivalently, for every finite set $S$ of primes, every $0 \le \delta \le 1$, and every $\nu > 1 + \delta$, all sufficiently large $Q$ with $c_S(Q) \le Q^\delta$ and all $p \in \Z$ satisfy $|x - p/Q| > Q^{-\nu}$. The threshold $1+\delta$ is sharp whenever $S \ne \emptyset$ (and on the fixed-base family $Q = c b^n$, $1 \le c \le Q^\delta$, for every integer $b \ge 2$).
+ \item \emph{(Sharp partly smooth threshold.)} Equivalently, for every finite set $S$ of natural numbers, every $0 \le \delta \le 1$, and every $\nu > 1 + \delta$, all sufficiently large $Q$ with $c_S(Q) \le Q^\delta$ and all $p \in \Z$ satisfy $|x - p/Q| > Q^{-\nu}$. The threshold $1+\delta$ is sharp whenever $S$ contains a prime. For each $b\in\N$ with $b\ge2$, the same lower bound and sharp threshold hold on the fixed-base family $Q=cb^n$ with $c,n\in\N$ and $1\le c\le Q^\delta$.
 \end{enumerate}
 \end{theorem}
 
@@ -54,15 +68,94 @@ Let $q \in \Q \setminus \{0,\pm 1\}$, $u \in \Q \setminus \{0\}$, and $v \in \Q$
 Let $x = u\arctan(q) + v$ be as in Theorem~\ref{thm:main}.
 \begin{enumerate}
  \item \emph{(Restricted and unrestricted exponents.)} $\mu_b(x) = 1$ (equivalently $v_b(x)=0$) for every integer base $b \ge 2$, and $\mu(x) = 2$ (recovering~\cite{Ca,Ch}). Here $\mu_b(x)$ is Lean's \texttt{baseExponent b x}, and $v_b(x) := \mu_b(x) - 1$ is paper notation derived from it.
- \item \emph{(Convergent smooth content.)} If $p_k/q_k$ are the simple continued-fraction convergents of $x$, then for every finite prime set $S$ and every prime $\ell$, $s_S(q_k) = q_k^{o(1)}$ and $v_\ell(q_k) = o(\log q_k)$.
- \item \emph{(Uniform growing-period digit blocks.)} For every integer base $b \ge 2$ and every $\varepsilon > 0$, there exists $N = N(x,b,\varepsilon)$ such that whenever $k \ge 1$ and $n + k \ge N$, every $k$-periodic block of base-$b$ digits of $x$ starting at position $n$ has length $L < 2k + \varepsilon(n+k)$ uniformly in $k$.
- \item \emph{(Unbounded mixed-radix runs.)} For any sequence of integer radices $b_i \ge 2$ with $Q_n = \prod_{i=0}^{n-1} b_i$ satisfying $\log c_S(Q_n) = o(\log Q_n)$, any run of $0$ digits or top digits $b_i-1$ of length $L$ after position $n$ satisfies $\log(Q_{n+L}/Q_n) = o(\log Q_n)$.
+ \item \emph{(Convergent smooth content.)} If $p_k/q_k$ are the simple continued-fraction convergents of $x$, then for every finite set $S$ of natural numbers and every prime $\ell$, $s_S(q_k) = q_k^{o(1)}$ and $v_\ell(q_k) = o(\log q_k)$.
+ \item \emph{(Uniform growing-period digit blocks.)} For every integer base $b \ge 2$ and every $\varepsilon > 0$, there exists $N = N(x,b,\varepsilon)$ such that for any $n,k,L\in\N$ with $k \ge 1$ and $n+k\ge N$, a $k$-periodic block of base-$b$ digits of $x$ of length $L$ starting at position $n$ satisfies $L<2k+\varepsilon(n+k)$.
+ \item \emph{(Unbounded mixed-radix runs.)} Let $(b_i)_{i\in\N}$ be natural radices with $b_i\ge2$ and set $Q_n=\prod_{i<n}b_i$. For any finite set $S$ of natural numbers with $\log c_S(Q_n)/\log Q_n\to0$, every $\varepsilon>0$ and all sufficiently large $n$ have the following property. For any $L\in\N$, a length-$L$ run starting at position $n$ of all zero digits or all top digits $b_i-1$ satisfies $\log(Q_{n+L}/Q_n)<\varepsilon\log Q_n$.
 \end{enumerate}
 \end{corollary}
 
+\subsection{Normalized imaginary-quadratic angles}
+
+Theorem~1 of~\cite{AiX} gives a denominator factor in relative projective
+height for one logarithm over a number field and appears to imply the
+normalized bounds below. Candidate~4B gives an independent, machine-checked
+Lean~4 formalization extending this repository's $d=1$ moving-centre proof
+with rational approximants to all integers $d\ge1$.
+
+\begin{theorem}[Normalized imaginary-quadratic angles]\label{thm:quadratic}
+Let $d\in\N$ with $1\le d$. Each of the following values of $x$ satisfies
+\texttt{DenominatorRidoutBound x}, \texttt{FinitePrimeLowerBound x}, and
+\texttt{FixedBaseLowerBound x b} for every $b\in\N$ with $2\le b$.
+\begin{enumerate}
+ \item $x=\arctan(q\sqrt d)/\sqrt d$, where $q\in\Q$, $q\ne0$,
+ $q^2d\ne1$, $q^2d\ne3$, and $3(q^2d)\ne1$.
+ \item $x=\arccos(r)/\sqrt d$, where $r,t\in\Q$, $|r|<1$, $r\ne0$,
+ $r^2\ne1/4$, and $1-r^2=dt^2$.
+ \item $x=\arcsin(r)/\sqrt d$, with the same hypotheses on $r$ and $t$
+ as in item~2.
+\end{enumerate}
+\end{theorem}
+
+The nine declarations in \nolinkurl{QuadraticAngles.lean} use the
+prefixes \texttt{ridout}, \texttt{finitePrime}, and \texttt{fixedBase},
+respectively, and the suffixes \nolinkurl{_arctan_quadratic},
+\nolinkurl{_arccos_quadratic}, and \nolinkurl{_arcsin_quadratic}.
+The bounds expand as follows, with $S$ any finite set of natural numbers
+and $s_S$ using its prime elements. All three conclusions quantify over
+every $p\in\Z$, including unreduced fractions.
+\begin{itemize}
+ \item For every $S$ and $\varepsilon>0$ there is $Q_0\in\N$ such that
+ $|x-p/Q|>s_S(Q)Q^{-(2+\varepsilon)}$ for every $Q\in\N$ with $Q\ge Q_0$.
+ \item For every $S$, $0\le\delta\le1$, and $\nu>1+\delta$ there is
+ $Q_0\in\N$ such that $|x-p/Q|>Q^{-\nu}$ for every $Q\in\N$ with
+ $Q\ge Q_0$ and $c_S(Q)\le Q^\delta$.
+ \item For every $0\le\delta\le1$ and $\nu>1+\delta$ there is $Q_0\in\N$
+ such that $|x-p/(cb^n)|>(cb^n)^{-\nu}$ for every $c,n\in\N$ with
+ $1\le c$, $Q_0\le cb^n$, and $c\le(cb^n)^\delta$.
+\end{itemize}
+At $\delta=0$ the last two statements include pure $S$-smooth denominators
+and pure powers of $b$. The generic Lean corollaries for finite-prime
+bounds apply to each of these three families. They give exact exponents
+$\mu=2$, $\mu_b=1$, and $1+\delta$ on the fixed-base family and on the
+finite-prime family when $S$ contains a prime. They also give the convergent,
+periodic-block, and mixed-radix conclusions of Corollary~\ref{cor:all}
+under the same respective hypotheses.
+
+\paragraph{Square classes and torsion.}
+Write $q=a/b$ with $a\in\Z\setminus\{0\}$ and $b\in\N_{\ge1}$. The
+excluded equalities are $b^2=da^2$, $b^2=3da^2$, and $3b^2=da^2$.
+The formal torsion lemma also allows signed nonzero $b$. It takes the
+trace of $(b+a\sqrt{-d})/(b-a\sqrt{-d})$ and shows that, for a root
+of unity, the trace would be a rational algebraic integer strictly
+between $-2$ and $2$. The three integer traces give precisely the three
+excluded equalities. The cases $a=0$ and $b=0$ would give $1$ and $-1$.
+
+For arccos the half-angle parameter is $q=|t|/(1+r)$, so that
+$dq^2=(1-r)/(1+r)$ and $\arccos r=2\arctan(q\sqrt d)$ in the
+principal range. The three trace exclusions reduce to $r\notin
+\{0,\pm1/2\}$. For arcsin the tangent parameter is $q=r/(d|t|)$,
+so that $dq^2=r^2/(1-r^2)$. The three excluded squared sine values are
+$1/2$, $3/4$, and $1/4$. Rationality rules out the first two.
+For $b>0$, $k>0$, $|a/b|<1$ and $b^2-a^2=dk^2$ with $a,k\in\Z$ and
+$b\in\N$, Lean also proves the direct identity
+\[
+ \exp(2i\arcsin(a/b))=\frac{-a+k\sqrt{-d}}{a+k\sqrt{-d}}.
+\]
+The square-class equality is a hypothesis for both inverse sine and
+inverse cosine. It also allows nonsquarefree $d$, for example $d=8$
+with $r=t=1/3$.
+
+The Gaussian value $\arctan(1)=\pi/4$ and the $d=3$ normalized values
+$\arctan(\sqrt3)/\sqrt3=\pi/(3\sqrt3)$ and
+$\arctan(1/\sqrt3)/\sqrt3=\pi/(6\sqrt3)$ are excluded. The arccos
+endpoint $r=-1$ at $d=3$ would give $\pi/\sqrt3$ and is excluded by
+$|r|<1$. The endpoints $r=\pm1$ and the zero input $r=0$ are outside
+both stated inverse-trigonometric families.
+
 \subsection{Methodology, Tooling, and Verification}
 
-Mick Darling set the research scope and theorem targets. Dollhouse
+Mick Darling set the research scope and theorem targets. For the original
+rational-arctangent formalization, Dollhouse
 multi-agent orchestration coordinated OpenAI Codex, Anthropic Claude, and
 Google Antigravity for parallel proof engineering, independent cross-family
 review, and verification auditing. A referee from a different model family
@@ -100,7 +193,7 @@ library~\cite{OAI}. The audited declarations depend only on
 AI suggestions and reviews have no evidentiary role in establishing the
 theorems.
 
-The reproducible hosted verification record is GitHub Actions CI run
+The original hosted verification record is GitHub Actions CI run
 \href{https://github.com/DollhouseMCP/arctan-partly-smooth/actions/runs/48114402527}{\#48114402527}
 using the workflow committed at \texttt{8703c3e4}.
 The Lake build completed 9,800 jobs, including all 11 project modules.
@@ -109,7 +202,7 @@ axioms above. The project source checks found zero \texttt{sorry},
 \texttt{admit}, or custom axioms, and the statement fidelity controls
 in \texttt{Controls.lean} passed.
 
-The separate local replay record is archived outside the Git repository.
+The original local replay record is archived outside the Git repository.
 In that run, \texttt{lean4export} (\texttt{076e8e57}) exported
 the 21 audited declarations and their dependencies for independent kernel
 replay. Nanoda (\texttt{7aa17cf6}) checked 115,921 declarations with zero
@@ -117,6 +210,17 @@ errors. The export SHA-256 digest is
 \begin{quote}
 \texttt{17cee96a031fb0e0a0b5fcf7b1765126e550723c997245f206ca2cac22211501}.
 \end{quote}
+
+For Candidate~4B (LOCAL), all 35 audited declarations depend on exactly
+\texttt{[propext, Classical.choice, Quot.sound]}. Independent Nanoda replay
+checked 116,088 declarations with zero errors. The local export SHA-256 was
+\newline\texttt{ae726a7138f67dd73f4cdecb379d6192dbbeb390784b63c4d4bd9a42266fc8d7}.
+
+For Candidate~4B (HOSTED), GitHub Actions run
+\href{https://github.com/DollhouseMCP/arctan-partly-smooth/actions/runs/48310238310}{\#48310238310}
+passed the Lean build (9,801 jobs), axiom audit, fidelity controls, and
+forbidden-source-token guard. Nanoda replay was LOCAL only. Both results
+are recorded in \nolinkurl{validation/candidate4b-lean4.txt}.
 
 \section{Proof outline}
 
@@ -138,6 +242,13 @@ For partly smooth denominators $q_k = f_k b^{n_k}$ with $n_k \log b \ge U \log q
  \frac{\log|\Delta_H|}{MH} \ge -1 + U(1-\eta)A_{\mathrm{param}} + (1-U)\bar w_H - \left(\frac{\Lambda F m}{v_0} + \Lambda \sum_k \frac{1}{w_k} + \frac{\theta + U}{w_*} + \frac{(K-1)\log|B|}{w_0}\right).
 \]
 Meanwhile, the analytic upper bound~\cite{L,OAI} applies verbatim to the complex centre $\omega = 2i\xi$ at the actual exponent $\nu$ (not $\nu+U$), while the geometric parameters are chosen at the effective exponent $\nu + U > 2$, where the weight-error coefficient $\theta + \log 4 + \log(2K) + (\nu+U) + \log(2R_0 K)$ matches $(\theta+U)+\nu$ identically. Both branches of the comparison contradict the simultaneous bounds, proving the fixed-base lower bound.
+
+For general $d\ge1$, the same matrix uses the scale $2\sqrt{-d}$,
+the ring $\Z[\sqrt{-d}]$, and the log centre $2i\theta$ for the normalized
+target $\theta/\sqrt d$. For a nonzero $z=u+v\sqrt{-d}$ in that ring,
+$|z|^2=u^2+dv^2\in\Z_{\ge1}$ supplies the same norm lower bound.
+The engine uses the exponential identity at this centre and the distinct
+powers of its nontorsion ratio.
 
 Finite-prime inflation via a common-scale covering lemma upgrades fixed-base bounds across all bases $b \ge 2$ to arbitrary finite prime sets $S$ and $0 \le \delta \le 1$. Partitioning $[0,1]$ into $M > 2/\varepsilon$ subintervals of width $< \varepsilon/2$ upgrades finite-prime partly smooth bounds to the uniform denominator Ridout inequality $|x - p/Q| > s_S(Q) Q^{-(2+\varepsilon)}$. Rational affine transfer and Corollaries~(1)--(4) then follow elementarily.
 
