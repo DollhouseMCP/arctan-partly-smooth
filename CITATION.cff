@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it using the metadata below."
+title: "Denominator Ridout and partly smooth Diophantine approximation for rational arctangents"
+authors:
+  - given-names: Mick
+    family-names: Darling
+    affiliation: Dollhouse Research
+license: Apache-2.0
+repository-code: "https://github.com/DollhouseMCP/arctan-partly-smooth"
+date-released: "2026-12-09"
